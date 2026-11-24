@@ -1,0 +1,20 @@
+{
+  "name": "crm-camara-angola-brasil",
+  "version": "1.0.0",
+  "description": "CRM da Câmara de Comércio Angola Brasil — empresas, contatos, oportunidades e eventos",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "seed": "node scripts/seed.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "UNLICENSED",
+  "private": true,
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "express": "^4.22.3",
+    "mysql2": "^3.24.6"
+  }
+}

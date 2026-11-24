@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CRM Câmara Angola Brasil</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: institucional, confiante, de trabalho — um CRM que a equipe usa todos os dias
+   IDEA: a ficha de relacionamento da Câmara, com a faixa vermelha e preta de Angola e o ouro do selo
+   PICTURE: o próprio painel — números ao vivo, funil por etapa, agenda e destaques
+   COLOUR and TYPE: barra lateral quase preta, ouro #d4a53a, vermelho Angola #c8102e; Plus Jakarta Sans
+   LAYOUT: barra lateral fixa + área de trabalho; empilha abaixo de 860px com navegação no topo */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f3ef,#121212);--card:light-dark(#fff,#1c1c1c);--ink:light-dark(#17171a,#f2f0ea);--mute:light-dark(#6b6a66,#a7a49b);
+--line:light-dark(#e6e3da,#2e2d2a);--side:#111110;--gold:#d4a53a;--gold2:light-dark(#9b7419,#e2b84f);--red:#c8102e;--ok:light-dark(#1d7a3e,#58c27f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+.app{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh}
+aside{background:var(--side);color:#eee;padding:22px 14px;display:flex;flex-direction:column;gap:18px;position:sticky;top:0;height:100vh}
+.brand{display:flex;gap:10px;align-items:center;padding:0 8px}
+.brand b{display:block;font-size:15px;line-height:1.15;color:#fff}.brand small{color:var(--gold);font-size:12px;font-weight:600}
+nav{display:flex;flex-direction:column;gap:4px}
+nav a{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:10px;color:#d6d3cb;text-decoration:none;font-weight:500;min-height:44px}
+nav a:hover{background:#1f1e1b}nav a.on{background:linear-gradient(90deg,#b98a25,var(--gold));color:#111;font-weight:700}
+nav svg{width:20px;height:20px;flex:none}
+.promo{margin-top:auto;border:1px solid #6b5420;border-radius:14px;padding:16px;background:linear-gradient(160deg,#2a2210,#111110)}
+.promo b{color:#fff;display:block;font-size:15px}.promo p{margin:6px 0 0;font-size:13px;color:#bdb8aa}
+.afro{display:flex;gap:10px;align-items:center;padding:0 8px;font-size:12px;color:#aaa}.afro b{color:#fff;font-size:14px;display:block}
+main{padding:20px clamp(14px,2.4vw,32px) 48px;display:flex;flex-direction:column;gap:20px}
+.top{display:flex;gap:12px;align-items:center}
+.search{flex:1;display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:0 16px;min-height:46px}
+.search input{border:0;background:none;outline:none;flex:1;font-size:16px;min-height:44px}
+.search:focus-within{border-color:var(--gold)}
+.btn{border:0;border-radius:10px;background:var(--gold);color:#111;font-weight:700;padding:0 18px;min-height:44px;cursor:pointer;white-space:nowrap}
+.btn.ghost{background:none;border:1px solid var(--line);color:var(--ink);font-weight:600}.btn.dan{background:var(--red);color:#fff}
+.btn:focus-visible,nav a:focus-visible,.ic:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.hero{border-radius:18px;overflow:hidden;position:relative;background:#0e0e0d;color:#fff;padding:clamp(22px,3.5vw,42px);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center}
+.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,var(--red) 0 22%,transparent 22.2%),linear-gradient(115deg,transparent 0 30%,rgba(212,165,58,.16) 30% 31%,transparent 31%);opacity:.95}
+.hero>*{position:relative}
+.hero h1{margin:0;font-size:clamp(30px,4.2vw,48px);line-height:1.05;font-weight:800;text-wrap:balance;padding-left:clamp(0px,14vw,170px)}
+.hero p{margin:8px 0 0;font-size:17px;color:#ddd;padding-left:clamp(0px,14vw,170px);max-width:560px}
+.badge{background:rgba(0,0,0,.6);border:1px solid #3a3426;border-radius:14px;padding:14px 18px;font-size:14px;color:#ddd}
+.badge b{display:block;font-size:34px;color:var(--gold);line-height:1}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.kpi{display:flex;gap:14px;align-items:center}.kpi svg{width:40px;height:40px;flex:none;color:var(--gold)}
+.kpi b{font-size:30px;line-height:1;display:block}.kpi span{color:var(--mute);font-size:14px}
+.grid3{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr);gap:14px}
+h2{margin:0;font-size:18px;font-weight:700}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.link{background:none;border:0;color:var(--gold2);font-weight:600;cursor:pointer;font-size:14px;min-height:44px;padding:0 4px}
+.bar{display:grid;grid-template-columns:7.5em minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px;padding:6px 0}
+.track{height:12px;background:light-dark(#f1ede2,#2a2824);border-radius:99px;overflow:hidden}
+.fill{height:100%;background:linear-gradient(90deg,#b98a25,var(--gold));border-radius:99px;transition:width .5s}
+.ev{display:flex;gap:14px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.ev:first-of-type{border-top:0}
+.date{flex:none;width:56px;text-align:center;background:light-dark(#f6f2e7,#26241f);border-radius:10px;padding:6px 0;line-height:1.1}
+.date b{font-size:22px;display:block}.date span{font-size:12px;font-weight:700;color:var(--mute)}
+.ev strong{display:block;font-size:15px}.sub{color:var(--mute);font-size:13px}
+.pill{align-self:flex-start;flex:none;font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;white-space:nowrap}
+.p-Alta{background:#f6d77d;color:#4a3500}.p-Média{background:light-dark(#e4ecf8,#22324a);color:light-dark(#22447a,#9cc0f2)}.p-Baixa{background:light-dark(#eee,#2c2c2c);color:var(--mute)}
+.op{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line)}.op:first-of-type{border-top:0}
+.partners{display:flex;gap:10px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);border-radius:12px;padding:12px 16px;font-weight:700;background:var(--card);cursor:pointer;min-height:44px}
+.empty{color:var(--mute);font-size:14px;padding:12px 0}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:13px;color:var(--mute);font-weight:600;padding:10px 12px;border-bottom:1px solid var(--line)}
+td{padding:12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:hover td{background:light-dark(#faf8f2,#202020)}
+.ic{background:none;border:0;cursor:pointer;color:var(--mute);min-width:44px;min-height:44px;border-radius:8px}.ic:hover{color:var(--ink);background:var(--bg)}
+.kan{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(240px,1fr);gap:12px;overflow-x:auto;padding-bottom:8px}
+.col{background:light-dark(#ebe8df,#181816);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px;min-height:200px}
+.col h3{margin:0;font-size:14px;display:flex;justify-content:space-between}
+.oc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:14px;display:flex;flex-direction:column;gap:6px}
+.oc b{font-size:15px}.oc select{border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:6px;min-height:40px;font-size:14px}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
+.ov.on{display:flex}
+.modal{background:var(--card);border-radius:18px;width:min(560px,100%);max-height:90vh;overflow:auto;padding:22px}
+.form{display:grid;gap:12px;margin:16px 0}
+.form label{display:grid;gap:4px;font-size:14px;font-weight:600}
+.form input:not([type=checkbox]),.form select,.form textarea{border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:10px 12px;font-size:16px;min-height:44px;width:100%}
+.form .chk{display:flex;align-items:center;gap:10px}.form .chk input{width:20px;height:20px}
+.row{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.note{font-size:13px;color:var(--mute)}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:12px 18px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:10}
+.toast.on{opacity:1}
+.scroll{overflow-x:auto}
+.user{display:flex;align-items:center;gap:6px;font-size:14px;white-space:nowrap}
+.login{background:#111110}.login .modal{max-width:400px;border-top:6px solid var(--red)}
+@media(max-width:1100px){.grid3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.grid3>:first-child{grid-column:1/-1}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:860px){.app{grid-template-columns:minmax(0,1fr)}aside{position:static;height:auto;padding:14px}nav{flex-direction:row;overflow-x:auto}nav a{flex:none}.promo,.afro{display:none}.hero{grid-template-columns:minmax(0,1fr)}.hero h1,.hero p{padding-left:0}.hero::before{background:linear-gradient(180deg,var(--red) 0 6px,transparent 6px)}}
+@media(max-width:600px){.grid3,.kpis{grid-template-columns:minmax(0,1fr)}.top .btn span{display:none}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute);white-space:normal}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){.fill{transition:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="app">
+<aside>
+  <div class="brand">
+    <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="21" fill="#1d1a12" stroke="#d4a53a" stroke-width="2"/><path d="M22 0A22 22 0 0 0 0 22h22z" fill="#c8102e" transform="translate(1 1) scale(.955)"/><text x="22" y="28" text-anchor="middle" font-size="15" font-weight="800" fill="#d4a53a" font-family="Plus Jakarta Sans,sans-serif">AB</text></svg>
+    <div><b>Câmara de Comércio<br>Angola Brasil</b><small>CRM</small></div>
+  </div>
+  <nav id="nav"></nav>
+  <div class="promo"><b>Hub de Negócios Angola–Brasil</b><p>Conectando pessoas, impulsionando negócios.</p></div>
+  <div class="afro"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><path d="M17 3 3 31h7l7-15 7 15h7z" fill="#d4a53a"/></svg><div><b>Afro Negrócio</b>Marketing e Conexão de Negócios</div></div>
+</aside>
+<main>
+  <div class="top">
+    <label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" placeholder="Buscar por empresas, contatos ou oportunidades…" aria-label="Buscar"></label>
+    <button class="btn" id="addTop">+ <span>Novo registro</span></button>
+    <div class="user"><b id="who"></b><button class="link" id="sair">Sair</button></div>
+  </div>
+  <div id="status" class="note" hidden></div>
+  <div id="view"></div>
+</main>
+</div>
+<div class="ov" id="ov"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mt"><h2 id="mt"></h2><form id="form" class="form"></form><div class="row" id="mrow"></div></div></div>
+<div class="toast" id="toast" role="status"></div>
+<div class="ov login" id="login"><form class="modal" id="lform" aria-labelledby="lt">
+  <h2 id="lt">Entrar no CRM</h2><p class="note">Câmara de Comércio Angola Brasil</p>
+  <div class="form"><label>Usuário<input id="lu" autocomplete="username" required></label>
+  <label>Senha<input id="lp" type="password" autocomplete="current-password" required></label></div>
+  <p id="lerr" role="alert" style="color:var(--red);font-size:14px;margin:0 0 10px"></p>
+  <div class="row"><button class="btn" type="submit">Entrar</button></div>
+</form></div>
+<script>
+{
+const ETAPAS=['Prospecção','Qualificação','Proposta','Negociação','Fechada','Perdida'];
+const PAISES=['Angola','Brasil','Portugal','Moçambique','Cabo Verde','Outro'];
+const S={
+ empresas:{t:'Empresas',one:'empresa',f:[['nome','Nome','text',1],['pais','País','sel',0,PAISES],['setor','Setor','text'],['cidade','Cidade','text'],['site','Site','url'],['parceiro','Parceiro da rede','chk'],['notas','Notas','area']]},
+ contatos:{t:'Contatos',one:'contato',f:[['nome','Nome','text',1],['cargo','Cargo','text'],['empresa','Empresa','emp'],['email','E-mail','email'],['telefone','Telefone / WhatsApp','tel'],['pais','País','sel',0,PAISES],['notas','Notas','area']]},
+ oportunidades:{t:'Oportunidades',one:'oportunidade',f:[['titulo','Título','text',1],['empresa','Empresa','emp'],['etapa','Etapa','sel',0,ETAPAS],['valor','Valor estimado (USD)','num'],['prioridade','Prioridade','sel',0,['Alta','Média','Baixa']],['responsavel','Responsável','text'],['proxima','Próxima ação','text'],['notas','Notas','area']]},
+ eventos:{t:'Eventos',one:'evento',f:[['titulo','Título','text',1],['data','Data','date',1],['hora','Hora','time'],['formato','Formato','sel',0,['Presencial','Online','Híbrido']],['local','Local ou plataforma','text'],['link','Link','url'],['notas','Notas','area']]}
+};
+const ICON={dashboard:'<path d="M3 11 12 3l9 8v10h-6v-6H9v6H3z"/>',empresas:'<path d="M4 21V5l8-2v18M12 9h8v12M7 8h2M7 12h2M7 16h2M15 13h2M15 17h2"/>',contatos:'<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 11a3 3 0 1 0 0-6M22 21c0-3-2-5-4-5"/>',oportunidades:'<path d="m2 12 5-5 4 3 4-4 7 7-7 7-4-4-4 3z"/>',eventos:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'};
+const svg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${ICON[k]}</svg>`;
+const VIEWS=['dashboard','empresas','contatos','oportunidades','eventos'];
+const NAMES={dashboard:'Dashboard',empresas:'Empresas',contatos:'Contatos',oportunidades:'Oportunidades',eventos:'Eventos'};
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const state={empresas:[],contatos:[],oportunidades:[],eventos:[]};
+let q='';
+const usd=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'USD',maximumFractionDigits:0});
+const MES=['JAN','FEV','MAR','ABR','MAI','JUN','JUL','AGO','SET','OUT','NOV','DEZ'];
+const today=new Date().toISOString().slice(0,10);
+const empName=id=>state.empresas.find(e=>e.id===id)?.nome||'';
+const cur=()=>{const h=location.hash.slice(1);return VIEWS.includes(h)?h:'dashboard'};
+const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),2600)};
+const match=o=>!q||Object.values(o).some(v=>String(v).toLowerCase().includes(q))||empName(o.empresa).toLowerCase().includes(q);
+
+function navRender(){$('nav').innerHTML=VIEWS.map(v=>`<a href="#${v}" class="${cur()===v?'on':''}">${svg(v)}${NAMES[v]}</a>`).join('')}
+
+function dash(){
+  const em=state.empresas.filter(match),ct=state.contatos.filter(match),op=state.oportunidades.filter(match);
+  const abertas=op.filter(o=>!['Fechada','Perdida'].includes(o.etapa));
+  const fut=state.eventos.filter(e=>(e.data||'')>=today).filter(match).sort((a,b)=>a.data.localeCompare(b.data));
+  const kp=[['empresas',em.length,'Empresas cadastradas'],['contatos',ct.length,'Contatos ativos'],['oportunidades',abertas.length,'Oportunidades em andamento'],['eventos',fut.length,'Eventos agendados']];
+  const byE=ETAPAS.map(e=>{const l=op.filter(o=>(o.etapa||'Prospecção')===e);return{e,n:l.length,v:l.reduce((s,o)=>s+(+o.valor||0),0)}});
+  const mx=Math.max(1,...byE.map(x=>x.n));
+  const pipeVal=abertas.reduce((s,o)=>s+(+o.valor||0),0);
+  const dest=op.filter(o=>!['Fechada','Perdida'].includes(o.etapa)).sort((a,b)=>['Alta','Média','Baixa'].indexOf(a.prioridade)-['Alta','Média','Baixa'].indexOf(b.prioridade)).slice(0,4);
+  const parc=state.empresas.filter(e=>e.parceiro);
+  return `
+  <section class="hero"><div><h1>CRM <span style="color:var(--gold)">Angola Brasil</span></h1><p>Conectando Angola e Brasil para um futuro de oportunidades.</p></div>
+  <div class="badge"><b>18+ anos</b>Mais de 200 empresas conectadas</div></section>
+  <section class="kpis">${kp.map(([k,n,l])=>`<a class="card kpi" href="#${k}" style="text-decoration:none;color:inherit">${svg(k)}<div><b>${n}</b><span>${l}</span></div></a>`).join('')}</section>
+  <section class="grid3">
+    <div class="card"><div class="hd"><h2>Funil de oportunidades</h2><span class="sub">Em aberto: <b>${usd.format(pipeVal)}</b></span></div>
+      ${byE.map(x=>`<div class="bar"><span>${x.e}</span><div class="track"><div class="fill" style="width:${x.n/mx*100}%"></div></div><span><b>${x.n}</b>${x.v?` · ${usd.format(x.v)}`:''}</span></div>`).join('')}
+    </div>
+    <div class="card"><div class="hd"><h2>Próximos eventos</h2><a class="link" href="#eventos">Ver todos →</a></div>
+      ${fut.slice(0,4).map(evRow).join('')||'<p class="empty">Nenhum evento futuro. Cadastre o próximo em Eventos.</p>'}
+    </div>
+    <div class="card"><div class="hd"><h2>Oportunidades em destaque</h2><a class="link" href="#oportunidades">Ver todas →</a></div>
+      ${dest.map(o=>`<div class="op"><div><strong>${esc(empName(o.empresa)||o.titulo)}</strong><div class="sub">${esc(o.titulo)}${o.etapa?' · '+esc(o.etapa):''}</div></div>${o.prioridade?`<span class="pill p-${esc(o.prioridade)}">${esc(o.prioridade)}</span>`:''}</div>`).join('')||'<p class="empty">Nenhuma oportunidade em aberto.</p>'}
+    </div>
+  </section>
+  <section class="card"><div class="hd"><h2>Nossa rede de parceiros</h2><a class="link" href="#empresas">Ver todos →</a></div>
+    <div class="partners">${parc.map(e=>`<button class="chip" data-edit="empresas" data-id="${esc(e.id)}">${esc(e.nome)}</button>`).join('')||'<p class="empty">Marque empresas como “Parceiro da rede” para que apareçam aqui.</p>'}</div>
+  </section>`;
+}
+function evRow(e){const [y,m,d]=(e.data||'').split('-');return `<div class="ev"><div class="date"><b>${esc(d||'–')}</b><span>${MES[+m-1]||''}</span></div><div><strong>${esc(e.titulo)}</strong><span class="sub">${esc([e.formato,e.local,e.hora].filter(Boolean).join(' · '))}</span></div></div>`}
+
+function cell(k,f,o){const [key,,type]=f;let v=o[key];
+  if(type==='emp')return esc(empName(v));
+  if(type==='chk')return v?'Sim':'';
+  if(type==='num')return v?usd.format(+v):'';
+  if(type==='url'&&/^https:\/\//.test(v||''))return `<a href="${esc(v)}" target="_blank" rel="noopener" style="color:var(--gold2)">${esc(v.replace(/^https:\/\//,''))}</a>`;
+  if(type==='date'&&v){const [y,m,d]=v.split('-');return `${d}/${m}/${y}`}
+  if(key==='prioridade'&&v)return `<span class="pill p-${esc(v)}">${esc(v)}</span>`;
+  return esc(v)}
+function list(k){
+  const s=S[k],cols=s.f.filter(f=>f[2]!=='area').slice(0,6);
+  let rows=state[k].filter(match);
+  rows.sort(k==='eventos'?(a,b)=>(a.data||'').localeCompare(b.data||''):(a,b)=>String(a.nome||a.titulo||'').localeCompare(String(b.nome||b.titulo||''),'pt'));
+  return `<section class="card"><div class="hd"><h2>${s.t} <span class="sub">(${rows.length})</span></h2><div class="row">${k==='empresas'||k==='contatos'?`<button class="btn ghost" data-csv="${k}">Copiar CSV</button>`:''}<button class="btn" data-new="${k}">+ Nova ${s.one==='contato'||s.one==='evento'?'':''}${s.one}</button></div></div>
+  ${rows.length?`<div class="scroll"><table class="stack"><thead><tr>${cols.map(f=>`<th>${f[1]}</th>`).join('')}<th></th></tr></thead><tbody>
+  ${rows.map(o=>`<tr>${cols.map(f=>`<td>${cell(k,f,o)}</td>`).join('')}<td style="white-space:nowrap;text-align:right"><button class="ic" data-edit="${k}" data-id="${esc(o.id)}" aria-label="Editar">✎</button><button class="ic" data-del="${k}" data-id="${esc(o.id)}" aria-label="Excluir">✕</button></td></tr>`).join('')}
+  </tbody></table></div>`:`<p class="empty">${q?'Nada encontrado para essa busca.':'Nenhum registro ainda. Use o botão acima para cadastrar.'}</p>`}</section>`;
+}
+function kanban(){
+  const op=state.oportunidades.filter(match);
+  return `<section><div class="hd"><h2>Oportunidades <span class="sub">(${op.length})</span></h2><button class="btn" data-new="oportunidades">+ Nova oportunidade</button></div>
+  <div class="kan">${ETAPAS.map(e=>{const l=op.filter(o=>(o.etapa||'Prospecção')===e);const v=l.reduce((s,o)=>s+(+o.valor||0),0);
+   return `<div class="col"><h3><span>${e}</span><span class="sub">${l.length}${v?' · '+usd.format(v):''}</span></h3>
+   ${l.map(o=>`<div class="oc"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(o.titulo)}</b>${o.prioridade?`<span class="pill p-${esc(o.prioridade)}">${esc(o.prioridade)}</span>`:''}</div>
+   <span class="sub">${esc(empName(o.empresa))}${o.valor?' · '+usd.format(+o.valor):''}</span>${o.proxima?`<span>→ ${esc(o.proxima)}</span>`:''}
+   <div style="display:flex;gap:6px;align-items:center"><select data-move="${esc(o.id)}" aria-label="Mover etapa">${ETAPAS.map(x=>`<option${x===e?' selected':''}>${x}</option>`).join('')}</select><button class="ic" data-edit="oportunidades" data-id="${esc(o.id)}" aria-label="Editar">✎</button><button class="ic" data-del="oportunidades" data-id="${esc(o.id)}" aria-label="Excluir">✕</button></div></div>`).join('')}</div>`}).join('')}</div></section>`;
+}
+function render(){navRender();const v=cur();$('view').innerHTML=v==='dashboard'?dash():v==='oportunidades'?kanban():list(v)}
+
+/* ---- formulário ---- */
+let editing=null;
+function openForm(k,id){
+  const s=S[k],o=id?state[k].find(x=>x.id===id)||{}:{};editing={k,id};
+  $('mt').textContent=(id?'Editar ':'Nova ')+s.one;
+  const emps=[...state.empresas].sort((a,b)=>String(a.nome).localeCompare(String(b.nome),'pt'));
+  $('form').innerHTML=s.f.map(([key,lab,type,req,opts])=>{const v=o[key]??(key==='etapa'?'Prospecção':'');const r=req?' required':'';
+    if(type==='sel')return `<label>${lab}<select name="${key}"><option value=""></option>${opts.map(x=>`<option${x===v?' selected':''}>${x}</option>`).join('')}</select></label>`;
+    if(type==='emp')return `<label>${lab}<select name="${key}"><option value=""></option>${emps.map(e=>`<option value="${esc(e.id)}"${e.id===v?' selected':''}>${esc(e.nome)}</option>`).join('')}</select></label>`;
+    if(type==='chk')return `<label class="chk"><input type="checkbox" name="${key}"${v?' checked':''}>${lab}</label>`;
+    if(type==='area')return `<label>${lab}<textarea name="${key}" rows="3">${esc(v)}</textarea></label>`;
+    return `<label>${lab}${req?' *':''}<input name="${key}" type="${type==='num'?'number':type}" value="${esc(v)}"${type==='num'?' min="0" step="any"':''}${type==='url'?' placeholder="https://"':''}${r}></label>`}).join('');
+  $('mrow').innerHTML=`<button class="btn ghost" data-close>Cancelar</button><button class="btn" data-save>Salvar</button>`;
+  $('ov').classList.add('on');$('form').querySelector('input,select')?.focus();
+}
+function confirmDel(k,id){
+  const o=state[k].find(x=>x.id===id);if(!o)return;editing={k,id,del:true};
+  $('mt').textContent='Excluir '+S[k].one+'?';
+  $('form').innerHTML=`<p>“${esc(o.nome||o.titulo)}” será removido para toda a equipe.</p>`;
+  $('mrow').innerHTML=`<button class="btn ghost" data-close>Cancelar</button><button class="btn dan" data-dodel>Excluir</button>`;
+  $('ov').classList.add('on');
+}
+const close=()=>{$('ov').classList.remove('on');editing=null};
+async function save(){
+  const f=$('form');if(!f.reportValidity())return;
+  const {k,id}=editing,o={};
+  for(const [key,,type] of S[k].f){const el=f.elements[key];o[key]=type==='chk'?el.checked:type==='num'?(el.value===''?'':+el.value):el.value.trim()}
+  o.atualizado=new Date().toISOString();
+  await write(k,id,o);close();
+}
+async function api(method,url,body){
+  const r=await fetch(url,{method,headers:{'Content-Type':'application/json'},credentials:'same-origin',body:body?JSON.stringify(body):undefined});
+  if(r.status===401){showLogin();throw new Error('auth')}
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.erro||'Erro');return j;
+}
+async function write(k,id,o){
+  try{const r=await api(id?'PUT':'POST','/api/'+k+(id?'/'+encodeURIComponent(id):''),o);
+    const i=state[k].findIndex(x=>x.id===r.id);if(i>=0)state[k][i]=r;else state[k].push(r);render();toast('Salvo')}
+  catch(e){if(e.message!=='auth')toast(e.message||'Não foi possível salvar.')}
+}
+async function del(k,id){
+  try{await api('DELETE','/api/'+k+'/'+encodeURIComponent(id));state[k]=state[k].filter(x=>x.id!==id);render();toast('Excluído')}
+  catch(e){if(e.message!=='auth')toast('Não foi possível excluir.')}close();
+}
+
+/* ---- eventos ---- */
+document.addEventListener('click',ev=>{
+  const t=ev.target.closest('button,[data-close]');if(!t)return;const d=t.dataset;
+  if(d.new){openForm(d.new)}else if(d.edit){openForm(d.edit,d.id)}else if(d.del){confirmDel(d.del,d.id)}
+  else if('close' in d){ev.preventDefault();close()}else if('save' in d){ev.preventDefault();save()}else if('dodel' in d){del(editing.k,editing.id)}
+  else if(d.csv){const k=d.csv,c=S[k].f.filter(f=>f[2]!=='area');const line=a=>a.map(x=>`"${String(x??'').replace(/"/g,'""')}"`).join(';');
+    const txt=[line(c.map(f=>f[1])),...state[k].map(o=>line(c.map(f=>f[2]==='emp'?empName(o[f[0]]):f[2]==='chk'?(o[f[0]]?'Sim':''):o[f[0]])))].join('\n');
+    navigator.clipboard.writeText(txt).then(()=>toast('CSV copiado — cole no Excel ou Sheets'),()=>toast('Não foi possível copiar'))}
+});
+$('addTop').addEventListener('click',()=>{const v=cur();openForm(v==='dashboard'?'empresas':v)});
+document.addEventListener('change',ev=>{const s=ev.target.closest('[data-move]');if(s){write('oportunidades',s.dataset.move,{etapa:s.value,atualizado:new Date().toISOString()})}});
+$('form').addEventListener('submit',e=>{e.preventDefault();if(editing&&!editing.del)save()});
+$('ov').addEventListener('click',e=>{if(e.target.id==='ov')close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('ov').classList.contains('on'))close()});
+let qt;$('q').addEventListener('input',e=>{clearTimeout(qt);qt=setTimeout(()=>{q=e.target.value.trim().toLowerCase();render()},150)});
+addEventListener('hashchange',render);
+render();
+
+/* ---- dados e login ---- */
+const status=m=>{const s=$('status');s.hidden=!m;s.textContent=m||''};
+let poll=null;
+async function load(silent){
+  try{const d=await api('GET','/api/tudo');Object.assign(state,d);status('');
+    if(!$('ov').classList.contains('on')||silent!==true)render()}
+  catch(e){if(e.message!=='auth')status('Não foi possível carregar os dados agora. Tentando novamente…')}
+}
+function showLogin(){clearInterval(poll);$('login').classList.add('on');$('lu').focus()}
+$('lform').addEventListener('submit',async e=>{
+  e.preventDefault();$('lerr').textContent='';
+  try{const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({usuario:$('lu').value.trim(),senha:$('lp').value})});
+    const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.erro||'Falha no login');
+    $('login').classList.remove('on');$('lp').value='';$('who').textContent=j.usuario;start()}
+  catch(err){$('lerr').textContent=err.message}
+});
+$('sair').addEventListener('click',async()=>{await fetch('/api/logout',{method:'POST',credentials:'same-origin'});showLogin()});
+function start(){load();clearInterval(poll);poll=setInterval(()=>{if(!document.hidden)load(true)},30000)}
+fetch('/api/sessao',{credentials:'same-origin'}).then(r=>r.json()).then(s=>{if(s.ok){$('who').textContent=s.usuario;start()}else showLogin()}).catch(()=>status('Servidor indisponível.'));
+}
+</script>
+</body>
+</html>
