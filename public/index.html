@@ -6,16 +6,16 @@
 <title>CRM Câmara Angola Brasil</title>
 <link rel="icon" href="/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: institucional, confiante, de trabalho — um CRM que a equipe usa todos os dias
    IDEA: a ficha de relacionamento da Câmara, com a faixa vermelha e preta de Angola e o ouro do selo
    PICTURE: o próprio painel — números ao vivo, funil por etapa, agenda e destaques
-   COLOUR and TYPE: cores do logo — verde #0b6b35 (barra e ações), vermelho #b3141c (destaques), branco; Plus Jakarta Sans
+   COLOUR and TYPE: identidade do site — azul-marinho #081445, dourado #f5bd4f, creme #f5f1e8; títulos Cormorant Garamond, texto Plus Jakarta Sans
    LAYOUT: barra lateral fixa + área de trabalho; empilha abaixo de 860px com navegação no topo */
 :root{color-scheme:light dark;
---bg:light-dark(#f3f6f4,#0f1411);--card:light-dark(#fff,#1c1c1c);--ink:light-dark(#17171a,#f2f0ea);--mute:light-dark(#6b6a66,#a7a49b);
---line:light-dark(#e6e3da,#2e2d2a);--side:#053a1f;--gold:#0b6b35;--gold2:light-dark(#0b6b35,#5fcf8d);--red:#b3141c;--red2:light-dark(#b3141c,#ff6b6b);--ok:light-dark(#1d7a3e,#58c27f)}
+--bg:light-dark(#f5f1e8,#050d33);--card:light-dark(#fff,#0c1a52);--ink:light-dark(#0b1440,#f5f1e8);--mute:light-dark(#5f6480,#a9b0cf);--serif:"Cormorant Garamond",Georgia,serif;
+--line:light-dark(#e6e0d0,#1d2b66);--side:#081445;--gold:#f5bd4f;--gold2:light-dark(#9a6a10,#f5bd4f);--red:#b3141c;--red2:light-dark(#b8820f,#f5bd4f);--ok:light-dark(#1d7a3e,#58c27f)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
@@ -23,47 +23,47 @@ button,input,select,textarea{font:inherit;color:inherit}
 .app{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh}
 aside{background:var(--side);color:#eee;padding:22px 14px;display:flex;flex-direction:column;gap:18px;position:sticky;top:0;height:100vh}
 .brand{display:flex;gap:10px;align-items:center;padding:0 8px}
-.logo{flex:none;width:58px;height:58px;background:#fff;border-radius:14px;display:grid;place-items:center;padding:5px;box-shadow:0 0 0 2px #b3141c}.logo img{width:100%;height:100%;object-fit:contain;display:block}
-.brand b{display:block;font-size:15px;line-height:1.15;color:#fff}.brand small{color:#8fe0b0;font-size:12px;font-weight:600}
+.logo{flex:none;width:58px;height:58px;background:#fff;border-radius:14px;display:grid;place-items:center;padding:5px;box-shadow:0 0 0 2px #f5bd4f}.logo img{width:100%;height:100%;object-fit:contain;display:block}
+.brand b{display:block;font:600 18px/1.05 var(--serif);color:#f5f1e8}.brand small{color:var(--gold);font-size:11px;font-weight:600;letter-spacing:.2em}
 nav{display:flex;flex-direction:column;gap:4px}
-nav a{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:10px;color:#d6d3cb;text-decoration:none;font-weight:500;min-height:44px}
-nav a:hover{background:#0a4d2a}nav a.on{background:var(--red);color:#fff;font-weight:700}
+nav a{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:10px;color:#c9cde0;text-decoration:none;font-weight:500;min-height:44px}
+nav a:hover{background:#12205e}nav a.on{background:var(--gold);color:#081445;font-weight:700}
 nav svg{width:20px;height:20px;flex:none}
-.promo{margin-top:auto;border:1px solid #1f6b40;border-radius:14px;padding:16px;background:linear-gradient(160deg,#0a5a30,#042e18);border-left:4px solid var(--red)}
-.promo b{color:#fff;display:block;font-size:15px}.promo p{margin:6px 0 0;font-size:13px;color:#bdb8aa}
+.promo{margin-top:auto;border:1px solid #2a3a7a;border-radius:14px;padding:16px;background:linear-gradient(160deg,#11205f,#050d33)}
+.promo b{color:#f5f1e8;display:block;font:600 19px/1.15 var(--serif)}.promo b i{color:var(--gold)}.promo p{margin:6px 0 0;font-size:13px;color:#a9b0cf}
 .afro{display:flex;gap:10px;align-items:center;padding:0 8px;font-size:12px;color:#aaa}.afro b{color:#fff;font-size:14px;display:block}
 main{padding:20px clamp(14px,2.4vw,32px) 48px;display:flex;flex-direction:column;gap:20px}
 .top{display:flex;gap:12px;align-items:center}
 .search{flex:1;display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:0 16px;min-height:46px}
 .search input{border:0;background:none;outline:none;flex:1;font-size:16px;min-height:44px}
 .search:focus-within{border-color:var(--gold)}
-.btn{border:0;border-radius:10px;background:var(--gold);color:#fff;font-weight:700;padding:0 18px;min-height:44px;cursor:pointer;white-space:nowrap}
+.btn{border:0;border-radius:10px;background:var(--gold);color:#081445;font-weight:700;padding:0 18px;min-height:44px;cursor:pointer;white-space:nowrap}
 .btn.ghost{background:none;border:1px solid var(--line);color:var(--ink);font-weight:600}.btn.dan{background:var(--red);color:#fff}
 .btn:focus-visible,nav a:focus-visible,.ic:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-.hero{border-radius:18px;overflow:hidden;position:relative;background:#053a1f;color:#fff;padding:clamp(22px,3.5vw,42px);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center}
-.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,var(--red) 0 12%,transparent 12.1%),linear-gradient(115deg,transparent 0 13.2%,rgba(255,255,255,.85) 13.2% 13.8%,transparent 13.8%);opacity:.95}
+.hero{border-radius:18px;overflow:hidden;position:relative;background:radial-gradient(120% 140% at 85% 0%,#1a2a78 0,#081445 55%,#050d33 100%);color:#fff;padding:clamp(22px,3.5vw,42px);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center}
+.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 80% at 100% 100%,rgba(245,189,79,.14),transparent 70%);opacity:1}
 .hero>*{position:relative}
-.hero h1{margin:0;font-size:clamp(30px,4.2vw,48px);line-height:1.05;font-weight:800;text-wrap:balance;padding-left:clamp(0px,14vw,170px)}
-.hero p{margin:8px 0 0;font-size:17px;color:#ddd;padding-left:clamp(0px,14vw,170px);max-width:560px}
-.badge{background:rgba(0,0,0,.35);border:1px solid #2d7a4f;border-radius:14px;padding:14px 18px;font-size:14px;color:#ddd}
-.badge b{display:block;font-size:34px;color:#fff;line-height:1}
+.hero h1{margin:0;font:500 clamp(36px,4.8vw,58px)/1.02 var(--serif);text-wrap:balance;color:#f5f1e8}.hero h1 i{color:var(--gold)}.eyebrow{display:block;color:var(--gold);font-size:12px;font-weight:600;letter-spacing:.24em;text-transform:uppercase;margin-bottom:12px}
+.hero p{margin:12px 0 0;font-size:17px;color:#c9cde0;max-width:560px}
+.badge{background:rgba(5,13,51,.6);border:1px solid #f5bd4f66;border-radius:14px;padding:14px 18px;font-size:14px;color:#ddd}
+.badge b{display:block;font:600 40px/1 var(--serif);color:var(--gold)}
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
 .kpi{display:flex;gap:14px;align-items:center}.kpi svg{width:40px;height:40px;flex:none;color:var(--red2)}
-.kpi b{font-size:30px;line-height:1;display:block}.kpi span{color:var(--mute);font-size:14px}
+.kpi b{font:600 38px/1 var(--serif);display:block}.kpi span{color:var(--mute);font-size:14px}
 .grid3{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr);gap:14px}
-h2{margin:0;font-size:18px;font-weight:700}
+h2{margin:0;font:600 23px/1.15 var(--serif)}
 .hd{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
 .link{background:none;border:0;color:var(--gold2);font-weight:600;cursor:pointer;font-size:14px;min-height:44px;padding:0 4px}
 .bar{display:grid;grid-template-columns:7.5em minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px;padding:6px 0}
-.track{height:12px;background:light-dark(#e3efe7,#1d2a22);border-radius:99px;overflow:hidden}
-.fill{height:100%;background:linear-gradient(90deg,#0b6b35,#2e9b5a);border-radius:99px;transition:width .5s}
+.track{height:12px;background:light-dark(#efe8d6,#16245e);border-radius:99px;overflow:hidden}
+.fill{height:100%;background:linear-gradient(90deg,#d99a2b,#f5bd4f);border-radius:99px;transition:width .5s}
 .ev{display:flex;gap:14px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.ev:first-of-type{border-top:0}
-.date{flex:none;width:56px;text-align:center;background:light-dark(#e8f3ec,#1b2a21);border-radius:10px;padding:6px 0;line-height:1.1}
-.date b{font-size:22px;display:block}.date span{font-size:12px;font-weight:700;color:var(--mute)}
+.date{flex:none;width:56px;text-align:center;background:light-dark(#081445,#081445);color:#f5f1e8;border-radius:10px;padding:6px 0;line-height:1.1}
+.date b{font:600 26px/1 var(--serif);display:block}.date span{font-size:11px;font-weight:700;color:var(--gold);letter-spacing:.1em}
 .ev strong{display:block;font-size:15px}.sub{color:var(--mute);font-size:13px}
 .pill{align-self:flex-start;flex:none;font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;white-space:nowrap}
-.p-Alta{background:light-dark(#fbe1e2,#4a1518);color:light-dark(#9a0f16,#ffb3b5)}.p-Média{background:light-dark(#e4ecf8,#22324a);color:light-dark(#22447a,#9cc0f2)}.p-Baixa{background:light-dark(#eee,#2c2c2c);color:var(--mute)}
+.p-Alta{background:#f5bd4f;color:#081445}.p-Média{background:light-dark(#e4e8f6,#1d2b66);color:light-dark(#22447a,#9cc0f2)}.p-Baixa{background:light-dark(#eee8da,#1d2b66);color:var(--mute)}
 .op{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line)}.op:first-of-type{border-top:0}
 .partners{display:flex;gap:10px;flex-wrap:wrap}
 .chip{border:1px solid var(--line);border-radius:12px;padding:12px 16px;font-weight:700;background:var(--card);cursor:pointer;min-height:44px}
@@ -71,13 +71,13 @@ h2{margin:0;font-size:18px;font-weight:700}
 table{width:100%;border-collapse:collapse;font-size:15px}
 th{text-align:left;font-size:13px;color:var(--mute);font-weight:600;padding:10px 12px;border-bottom:1px solid var(--line)}
 td{padding:12px;border-bottom:1px solid var(--line);vertical-align:top}
-tr:hover td{background:light-dark(#faf8f2,#202020)}
+tr:hover td{background:light-dark(#fbf8f0,#10205c)}
 .ic{background:none;border:0;cursor:pointer;color:var(--mute);min-width:44px;min-height:44px;border-radius:8px}.ic:hover{color:var(--ink);background:var(--bg)}
 .kan{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(240px,1fr);gap:12px;overflow-x:auto;padding-bottom:8px}
-.col{background:light-dark(#ebe8df,#181816);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px;min-height:200px}
+.col{background:light-dark(#ece5d3,#0a164a);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px;min-height:200px}
 .col h3{margin:0;font-size:14px;display:flex;justify-content:space-between}
 .oc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:14px;display:flex;flex-direction:column;gap:6px}
-.oc b{font-size:15px}.oc select{border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:6px;min-height:40px;font-size:14px}
+.oc b{font:600 18px/1.15 var(--serif)}.oc select{border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:6px;min-height:40px;font-size:14px}
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
 .ov.on{display:flex}
 .modal{background:var(--card);border-radius:18px;width:min(560px,100%);max-height:90vh;overflow:auto;padding:22px}
@@ -91,7 +91,7 @@ tr:hover td{background:light-dark(#faf8f2,#202020)}
 .toast.on{opacity:1}
 .scroll{overflow-x:auto}
 .user{display:flex;align-items:center;gap:6px;font-size:14px;white-space:nowrap}
-.login{background:#053a1f}.login .modal{max-width:400px;border-top:6px solid var(--red)}
+.login{background:#081445}.login .modal{max-width:400px;border-top:6px solid var(--red)}
 @media(max-width:1100px){.grid3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.grid3>:first-child{grid-column:1/-1}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:860px){.app{grid-template-columns:minmax(0,1fr)}aside{position:static;height:auto;padding:14px}nav{flex-direction:row;overflow-x:auto}nav a{flex:none}.promo,.afro{display:none}.hero{grid-template-columns:minmax(0,1fr)}.hero h1,.hero p{padding-left:0}.hero::before{background:linear-gradient(180deg,var(--red) 0 6px,transparent 6px)}}
 @media(max-width:600px){.grid3,.kpis{grid-template-columns:minmax(0,1fr)}.top .btn span{display:none}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute);white-space:normal}.stack td:empty{display:none}}
@@ -107,8 +107,8 @@ tr:hover td{background:light-dark(#faf8f2,#202020)}
     <div><b>Câmara de Comércio<br>Angola Brasil</b><small>CRM</small></div>
   </div>
   <nav id="nav"></nav>
-  <div class="promo"><b>Hub de Negócios Angola–Brasil</b><p>Conectando pessoas, impulsionando negócios.</p></div>
-  <div class="afro"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><path d="M17 3 3 31h7l7-15 7 15h7z" fill="#b3141c"/></svg><div><b>Afro Negrócio</b>Marketing e Conexão de Negócios</div></div>
+  <div class="promo"><b>Hub de Negócios <i>Angola–Brasil</i></b><p>Conectando pessoas, impulsionando negócios.</p></div>
+  <div class="afro"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><path d="M17 3 3 31h7l7-15 7 15h7z" fill="#f5bd4f"/></svg><div><b>Afro Negrócio</b>Marketing e Conexão de Negócios</div></div>
 </aside>
 <main>
   <div class="top">
@@ -168,7 +168,7 @@ function dash(){
   const dest=op.filter(o=>!['Fechada','Perdida'].includes(o.etapa)).sort((a,b)=>['Alta','Média','Baixa'].indexOf(a.prioridade)-['Alta','Média','Baixa'].indexOf(b.prioridade)).slice(0,4);
   const parc=state.empresas.filter(e=>e.parceiro);
   return `
-  <section class="hero"><div><h1>CRM <span style="color:#fff;opacity:.92">Angola Brasil</span></h1><p>Conectando Angola e Brasil para um futuro de oportunidades.</p></div>
+  <section class="hero"><div><span class="eyebrow">Câmara de Comércio Angola Brasil · CRM</span><h1>Relacionamentos que movimentam negócios entre <i>Angola e Brasil.</i></h1><p>Empresas, contatos, oportunidades e eventos da rede em um só lugar.</p></div>
   <div class="badge"><b>18+ anos</b>Mais de 200 empresas conectadas</div></section>
   <section class="kpis">${kp.map(([k,n,l])=>`<a class="card kpi" href="#${k}" style="text-decoration:none;color:inherit">${svg(k)}<div><b>${n}</b><span>${l}</span></div></a>`).join('')}</section>
   <section class="grid3">
