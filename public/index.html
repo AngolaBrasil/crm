@@ -91,7 +91,31 @@ tr:hover td{background:light-dark(#fbf8f0,#10205c)}
 .toast.on{opacity:1}
 .scroll{overflow-x:auto}
 .user{display:flex;align-items:center;gap:6px;font-size:14px;white-space:nowrap}
-.login{background:radial-gradient(90% 90% at 50% 0%,#1a2a78 0,#081445 55%,#050d33 100%)}.login .modal{color-scheme:light;color:var(--ink);max-width:400px;padding:32px 28px 28px}.llogo{display:block;width:148px;height:auto;margin:0 auto 22px}.login h2,.login .note{text-align:center;margin:0}.login h2{font-size:28px}.login .btn{width:100%;min-height:48px}
+.eyebrow{display:block;color:var(--gold);font-size:12px;font-weight:600;letter-spacing:.24em;text-transform:uppercase;margin-bottom:12px}
+.login{background:radial-gradient(90% 120% at 0% 0%,#1a2a78 0,#081445 50%,#050d33 100%);padding:0;align-items:stretch;overflow:auto}
+.lg{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);width:100%;min-height:100%}
+.lg-side{color:#f5f1e8;padding:clamp(28px,5vw,72px);display:flex;flex-direction:column;justify-content:space-between;gap:40px;position:relative;overflow:hidden}
+.lg-side::after{content:"";position:absolute;right:-20%;bottom:-30%;width:70%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(245,189,79,.18),transparent 65%);pointer-events:none}
+.lg-brand{display:flex;align-items:center;gap:14px;font:600 20px/1.1 var(--serif)}
+.lg-logo img{display:block;width:148px;height:auto;margin-bottom:10px}
+.lg-side h1{margin:0;font:500 clamp(36px,4.4vw,60px)/1.03 var(--serif);text-wrap:balance;max-width:17ch}.lg-side h1 i{color:var(--gold)}
+.lg-side p{margin:16px 0 0;color:#c9cde0;font-size:17px;max-width:40ch}
+.lg-stats{display:flex;gap:clamp(20px,4vw,48px);margin:0;flex-wrap:wrap}.lg-stats dt{font:600 40px/1 var(--serif);color:var(--gold)}.lg-stats dd{margin:4px 0 0;font-size:13px;color:#a9b0cf}
+.lg-form{background:var(--card);color:var(--ink);display:flex;flex-direction:column;justify-content:center;gap:14px;padding:clamp(28px,5vw,72px);max-width:none}
+.lg-form>*{width:100%;max-width:400px;margin-inline:auto}
+.lg-form h2{font-size:34px}.lg-form .note{margin:-8px auto 8px}
+.fld{display:grid;gap:6px;font-size:14px;font-weight:600}
+.fld input{border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:12px 14px;font-size:16px;min-height:50px;width:100%;transition:border-color .2s,box-shadow .2s}
+.fld input:focus{outline:none;border-color:var(--gold2);box-shadow:0 0 0 4px color-mix(in srgb,var(--gold) 30%,transparent)}
+.fld input[aria-invalid=true]{border-color:light-dark(#b3141c,#ff9a9a)}
+.pw{position:relative;display:block}.pw input{padding-right:92px}
+.eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--gold2);font-weight:600;font-size:14px;min-height:40px;padding:0 12px;border-radius:8px;cursor:pointer}
+.eye:focus-visible{outline:3px solid var(--gold)}
+.lhint{margin:-6px auto 0;font-size:13px;color:var(--gold2)}
+.lerr{margin:0 auto;font-size:14px;color:light-dark(#b3141c,#ff9a9a);min-height:1.4em}
+.lbtn{min-height:52px;font-size:16px;border-radius:12px;margin-top:4px}.lbtn[disabled]{opacity:.7;cursor:progress}
+.lfoot{margin:6px auto 0;font-size:13px;color:var(--mute);text-align:center}
+@media(max-width:860px){.lg{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}.lg-side{gap:20px;padding-bottom:28px}.lg-side>div:not(.lg-brand),.lg-stats{display:none}.lg-logo img{width:128px}.lg-form{border-radius:24px 24px 0 0;justify-content:flex-start}}
 @media(max-width:1100px){.grid3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.grid3>:first-child{grid-column:1/-1}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:1240px){.hero{grid-template-columns:minmax(0,1fr)}.qa{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:860px){.app{grid-template-columns:minmax(0,1fr);align-content:start}aside{position:static;height:auto;padding:12px 16px}.brand{flex-direction:row;align-items:center;padding:0;border:0}.logo{width:72px}.promo,.afro{display:none}
@@ -125,14 +149,32 @@ main{padding-bottom:96px}.toast{bottom:88px}.qa{grid-template-columns:1fr 1fr}}
 </div>
 <div class="ov" id="ov"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mt"><h2 id="mt"></h2><form id="form" class="form"></form><div class="row" id="mrow"></div></div></div>
 <div class="toast" id="toast" role="status"></div>
-<div class="ov login" id="login"><form class="modal" id="lform" aria-labelledby="lt">
-  <img class="llogo" src="/logo-chamber.png" width="468" height="451" alt="Chamber Angola Brasil">
-  <h2 id="lt">Entrar no CRM</h2><p class="note">Câmara de Comércio Angola Brasil</p>
-  <div class="form"><label>Usuário<input id="lu" autocomplete="username" required></label>
-  <label>Senha<input id="lp" type="password" autocomplete="current-password" required></label></div>
-  <p id="lerr" role="alert" style="color:var(--red);font-size:14px;margin:0 0 10px"></p>
-  <button class="btn" type="submit">Entrar</button>
-</form></div>
+<div class="ov login" id="login">
+ <div class="lg">
+  <section class="lg-side">
+    <div class="lg-brand"><span>Câmara de Comércio<br>Angola Brasil</span></div>
+    <div>
+      <span class="eyebrow">CRM · Rede de negócios</span>
+      <h1>Relacionamentos que movimentam negócios entre <i>Angola e Brasil.</i></h1>
+      <p>Empresas, contatos, oportunidades e eventos da Câmara em um só lugar.</p>
+    </div>
+    <dl class="lg-stats"><div><dt>18+</dt><dd>anos de atuação</dd></div><div><dt>200+</dt><dd>empresas na rede</dd></div><div><dt>2</dt><dd>países conectados</dd></div></dl>
+  </section>
+  <form class="lg-form" id="lform" aria-labelledby="lt" novalidate>
+    <picture class="lg-logo"><source media="(prefers-color-scheme:dark)" srcset="/logo-chamber-branco.png"><img src="/logo-chamber.png" width="468" height="451" alt="Chamber Angola Brasil"></picture>
+    <h2 id="lt">Bem-vindo de volta</h2>
+    <p class="note">Entre com seu usuário da equipe.</p>
+    <label class="fld">Usuário<input id="lu" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+    <label class="fld">Senha
+      <span class="pw"><input id="lp" type="password" autocomplete="current-password" required><button type="button" id="lshow" class="eye" aria-label="Mostrar senha" aria-pressed="false">Mostrar</button></span>
+    </label>
+    <p id="lcaps" class="lhint" hidden>Caps Lock está ativado.</p>
+    <p id="lerr" class="lerr" role="alert"></p>
+    <button class="btn lbtn" type="submit" id="lbtn">Entrar</button>
+    <p class="lfoot">Esqueceu a senha? Fale com o administrador do CRM.</p>
+  </form>
+ </div>
+</div>
 <script>
 {
 const ETAPAS=['Prospecção','Qualificação','Proposta','Negociação','Fechada','Perdida'];
@@ -292,13 +334,20 @@ async function load(silent){
     if(!$('ov').classList.contains('on')||silent!==true)render()}
   catch(e){if(e.message!=='auth')status('Não foi possível carregar os dados agora. Tentando novamente…')}
 }
-function showLogin(){clearInterval(poll);$('login').classList.add('on');$('lu').focus()}
+function showLogin(){clearInterval(poll);$('login').classList.add('on');setTimeout(()=>$('lu').focus(),50)}
+$('lshow').addEventListener('click',()=>{const p=$('lp'),on=p.type==='password';p.type=on?'text':'password';$('lshow').textContent=on?'Ocultar':'Mostrar';$('lshow').setAttribute('aria-pressed',on);$('lshow').setAttribute('aria-label',on?'Ocultar senha':'Mostrar senha');p.focus()});
+$('lp').addEventListener('keyup',e=>{if(e.getModifierState)$('lcaps').hidden=!e.getModifierState('CapsLock')});
+for(const id of ['lu','lp'])$(id).addEventListener('input',()=>{$(id).removeAttribute('aria-invalid');$('lerr').textContent=''});
 $('lform').addEventListener('submit',async e=>{
   e.preventDefault();$('lerr').textContent='';
-  try{const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({usuario:$('lu').value.trim(),senha:$('lp').value})});
+  const u=$('lu').value.trim(),pw=$('lp').value;
+  if(!u||!pw){if(!u)$('lu').setAttribute('aria-invalid','true');if(!pw)$('lp').setAttribute('aria-invalid','true');$('lerr').textContent='Preencha usuário e senha.';(u?$('lp'):$('lu')).focus();return}
+  const b=$('lbtn');b.disabled=true;b.textContent='Entrando…';
+  try{const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({usuario:u,senha:pw})});
     const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.erro||'Falha no login');
     $('login').classList.remove('on');$('lp').value='';$('who').textContent=j.usuario;start()}
-  catch(err){$('lerr').textContent=err.message}
+  catch(err){$('lerr').textContent=err.message==='Failed to fetch'?'Sem conexão com o servidor. Tente de novo.':err.message;$('lp').select();$('lp').setAttribute('aria-invalid','true')}
+  finally{b.disabled=false;b.textContent='Entrar'}
 });
 $('sair').addEventListener('click',async()=>{await fetch('/api/logout',{method:'POST',credentials:'same-origin'});showLogin()});
 function start(){load();clearInterval(poll);poll=setInterval(()=>{if(!document.hidden)load(true)},30000)}
