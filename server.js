@@ -1,6 +1,6 @@
 // CRM — Câmara de Comércio Angola Brasil
 // Servidor Express: API REST + login + arquivos estáticos.
-// Armazenamento: MySQL (Hostinger) quando DB_HOST estiver definido; senão, arquivo JSON local.
+// Armazenamento: Supabase/Postgres quando DATABASE_URL estiver definido; senão, arquivo JSON local (testes).
 require('dotenv').config();
 const express = require('express');
 const crypto = require('crypto');
@@ -17,34 +17,34 @@ if (!process.env.SESSION_SECRET) console.warn('[aviso] SESSION_SECRET não defin
 
 /* ---------- armazenamento ---------- */
 let store;
-if (process.env.DB_HOST) {
-  const mysql = require('mysql2/promise');
-  const pool = mysql.createPool({
-    host: process.env.DB_HOST, port: +(process.env.DB_PORT || 3306),
-    user: process.env.DB_USER, password: process.env.DB_PASSWORD, database: process.env.DB_NAME,
-    waitForConnections: true, connectionLimit: 5, charset: 'utf8mb4'
-  });
+if (process.env.DATABASE_URL) {
+  // Supabase (Postgres). Use a "connection string" do Supabase: Project Settings → Database.
+  const { Pool } = require('pg');
+  const local = /@(localhost|127\.0\.0\.1)[:/]/.test(process.env.DATABASE_URL);
+  const pool = new Pool({ connectionString: process.env.DATABASE_URL, max: 5, ssl: local ? false : { rejectUnauthorized: false } });
   store = {
     async init() {
-      await pool.query(`CREATE TABLE IF NOT EXISTS registros (
-        id VARCHAR(40) NOT NULL, colecao VARCHAR(30) NOT NULL, dados LONGTEXT NOT NULL,
-        atualizado DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-        PRIMARY KEY (colecao, id)) DEFAULT CHARSET=utf8mb4`);
+      await pool.query(`CREATE TABLE IF NOT EXISTS crm_registros (
+        colecao TEXT NOT NULL, id TEXT NOT NULL, dados JSONB NOT NULL,
+        atualizado TIMESTAMPTZ NOT NULL DEFAULT now(), PRIMARY KEY (colecao, id))`);
+      // Bloqueia o acesso pela API pública do Supabase: só o servidor do CRM lê e grava.
+      await pool.query('ALTER TABLE crm_registros ENABLE ROW LEVEL SECURITY');
     },
     async list(c) {
-      const [rows] = await pool.query('SELECT id, dados FROM registros WHERE colecao=?', [c]);
-      return rows.map(r => ({ ...JSON.parse(r.dados), id: r.id }));
+      const { rows } = await pool.query('SELECT id, dados FROM crm_registros WHERE colecao=$1', [c]);
+      return rows.map(r => ({ ...r.dados, id: r.id }));
     },
     async put(c, id, d) {
-      await pool.query('INSERT INTO registros (id, colecao, dados) VALUES (?,?,?) ON DUPLICATE KEY UPDATE dados=VALUES(dados)', [id, c, JSON.stringify(d)]);
+      await pool.query(`INSERT INTO crm_registros (colecao, id, dados) VALUES ($1,$2,$3)
+        ON CONFLICT (colecao, id) DO UPDATE SET dados=EXCLUDED.dados, atualizado=now()`, [c, id, d]);
     },
     async get(c, id) {
-      const [rows] = await pool.query('SELECT dados FROM registros WHERE colecao=? AND id=?', [c, id]);
-      return rows[0] ? JSON.parse(rows[0].dados) : null;
+      const { rows } = await pool.query('SELECT dados FROM crm_registros WHERE colecao=$1 AND id=$2', [c, id]);
+      return rows[0] ? rows[0].dados : null;
     },
-    async del(c, id) { await pool.query('DELETE FROM registros WHERE colecao=? AND id=?', [c, id]); }
+    async del(c, id) { await pool.query('DELETE FROM crm_registros WHERE colecao=$1 AND id=$2', [c, id]); }
   };
-  console.log('[db] usando MySQL em', process.env.DB_HOST);
+  console.log('[db] usando Postgres (Supabase)');
 } else {
   const file = path.join(__dirname, 'data', 'db.json');
   let mem = {};
@@ -56,7 +56,7 @@ if (process.env.DB_HOST) {
     async get(c, id) { return mem[c][id] || null; },
     async del(c, id) { delete mem[c][id]; persist(); }
   };
-  console.log('[db] DB_HOST não definido — usando arquivo data/db.json (apenas para testes)');
+  console.log('[db] DATABASE_URL não definido — usando arquivo data/db.json (apenas para testes)');
 }
 
 /* ---------- sessão (cookie assinado) ---------- */
