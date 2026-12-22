@@ -8,11 +8,13 @@ const fs = require('fs');
 const path = require('path');
 
 const PORT = process.env.PORT || 3000;
-const COLECOES = ['empresas', 'contatos', 'oportunidades', 'eventos'];
+const COLECOES = ['empresas', 'contatos', 'oportunidades', 'eventos', 'pedidos'];
 const SECRET = process.env.SESSION_SECRET || crypto.randomBytes(32).toString('hex');
-const ADMIN_USER = process.env.ADMIN_USER || 'admin';
-const ADMIN_PASS = process.env.ADMIN_PASS || '';
-if (!ADMIN_PASS) console.warn('[aviso] ADMIN_PASS não definido — defina nas variáveis de ambiente antes de publicar.');
+// Usuários: ADMIN_USER/ADMIN_PASS e, opcionalmente, USERS="eduardo:senha,maria:senha".
+const USUARIOS = new Map();
+if (process.env.ADMIN_USER && process.env.ADMIN_PASS) USUARIOS.set(process.env.ADMIN_USER.trim().toLowerCase(), process.env.ADMIN_PASS);
+for (const par of (process.env.USERS || '').split(',')) { const i = par.indexOf(':'); if (i > 0) { const u = par.slice(0, i).trim().toLowerCase(), p = par.slice(i + 1); if (u && p) USUARIOS.set(u, p); } }
+if (!USUARIOS.size) console.warn('[aviso] nenhum usuário definido — defina ADMIN_USER/ADMIN_PASS antes de publicar.');
 if (!process.env.SESSION_SECRET) console.warn('[aviso] SESSION_SECRET não definido — sessões expiram a cada reinício.');
 
 /* ---------- armazenamento ---------- */
@@ -85,8 +87,10 @@ const tentativas = new Map();
 app.post('/api/login', (req, res) => {
   const ip = req.ip, t = tentativas.get(ip) || { n: 0, ate: 0 };
   if (t.ate > Date.now()) return res.status(429).json({ erro: 'Muitas tentativas. Aguarde alguns minutos.' });
-  const { usuario, senha } = req.body || {};
-  if (ADMIN_PASS && safeEq(usuario, ADMIN_USER) && safeEq(senha, ADMIN_PASS)) {
+  const { senha } = req.body || {};
+  const usuario = String((req.body || {}).usuario || '').trim().toLowerCase();
+  const certa = USUARIOS.get(usuario);
+  if (safeEq(senha, certa ?? crypto.randomBytes(16).toString('hex')) && certa) {
     tentativas.delete(ip);
     res.cookie('crm_sessao', makeToken(usuario), { httpOnly: true, sameSite: 'lax', secure: req.secure, maxAge: 7 * 864e5 });
     return res.json({ ok: true, usuario });
@@ -113,6 +117,42 @@ app.put('/api/:col/:id', auth, col, async (req, res, next) => {
 });
 app.delete('/api/:col/:id', auth, col, async (req, res, next) => {
   try { await store.del(req.params.col, req.params.id); res.json({ ok: true }); } catch (e) { next(e); }
+});
+
+/* ---------- entrada de formulários do site ---------- */
+// O receptor do site (api/lead.php) repassa cada envio para cá, servidor a servidor,
+// com "Authorization: Bearer FORM_TOKEN". O assunto já vem classificado pelo site.
+const FORM_TOKEN = process.env.FORM_TOKEN || '';
+const pick = (o, re) => { for (const [k, v] of Object.entries(o)) if (re.test(k) && String(v).trim()) return String(v).trim(); return ''; };
+const BASE = ['assunto','nome','name','empresa','email','telefone','whatsapp','mensagem','pagina','recebido_em','ip','id','website'];
+async function salvarPedido(b) {
+  const str = (v, n = 3000) => String(v ?? '').slice(0, n);
+  const campos = {};
+  for (const [k, v] of Object.entries(b || {}).slice(0, 60)) { if (/^[a-z0-9_]{1,40}$/i.test(k) && !BASE.includes(k) && String(v ?? '').trim()) campos[k] = str(v); }
+  let pagina = str(b.pagina, 500), caminho = '', site = '';
+  try { const u = new URL(pagina); site = u.hostname.replace(/^www\./, ''); caminho = (u.pathname.replace(/\/$/, '') || '/') ; } catch {}
+  const agora = new Date().toISOString();
+  const d = {
+    assunto: str(b.assunto, 120) || 'Contato geral', nome: str(b.nome || b.name, 200), email: str(b.email, 200),
+    telefone: str(b.telefone || b.whatsapp || pick(b, /fone|celular|phone/i), 60), empresa: str(b.empresa, 200),
+    mensagem: str(b.mensagem || pick(b, /mensag|coment|descri|objetivo/i)), pagina, site, caminho,
+    status: 'Novo', campos, recebido: str(b.recebido_em, 40) || agora, ref_site: str(b.id, 40),
+    criado: agora, atualizado: agora, por: 'formulário do site'
+  };
+  const id = d.ref_site ? 'site-' + d.ref_site.replace(/[^a-z0-9]/gi, '') : crypto.randomUUID();
+  if (d.ref_site && await store.get('pedidos', id)) return { id, duplicado: true };
+  await store.put('pedidos', id, d);
+  return { id };
+}
+app.post('/api/entrada/formulario', async (req, res, next) => {
+  try {
+    const t = (req.headers.authorization || '').replace(/^Bearer\s+/i, '');
+    if (!FORM_TOKEN || !t || !safeEq(t, FORM_TOKEN)) return res.status(401).json({ erro: 'Chave inválida.' });
+    const b = req.body;
+    if (!b || typeof b !== 'object' || Array.isArray(b)) return res.status(400).json({ erro: 'Formato inválido.' });
+    if (String(b.website || '').trim()) return res.json({ ok: true });
+    res.json({ ok: true, ...(await salvarPedido(b)) });
+  } catch (e) { next(e); }
 });
 
 app.use(express.static(path.join(__dirname, 'public')));

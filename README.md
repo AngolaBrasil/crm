@@ -49,3 +49,18 @@ Todas as rotas exigem login (cookie `crm_sessao`), exceto `/api/login` e `/healt
 | POST | `/api/:colecao` | cria (`empresas`, `contatos`, `oportunidades`, `eventos`) |
 | PUT | `/api/:colecao/:id` | atualiza |
 | DELETE | `/api/:colecao/:id` | exclui |
+
+## Pedidos dos formulários do site
+
+O receptor do site (`api/lead.php`, no repositório do site) envia cada formulário ao CRM em
+`POST /api/entrada/formulario`, com o cabeçalho `Authorization: Bearer <FORM_TOKEN>`.
+O CRM guarda o pedido com assunto, página de origem, campos e status (Novo, Em atendimento,
+Respondido, Convertido, Arquivado). "Converter em contato" cria o contato e a empresa.
+
+- Variável no CRM: `FORM_TOKEN` (texto aleatório longo).
+- No site: arquivo `ccab-config.php` um nível acima de `public_html`:
+  `<?php return ['crm_webhook'=>'https://crm.angolabrasil.org.br/api/entrada/formulario','crm_token'=>'<FORM_TOKEN>'];`
+
+## Usuários
+
+`ADMIN_USER`/`ADMIN_PASS` e, para mais pessoas, `USERS="eduardo:senha,maria:senha"` (separe por vírgula).
