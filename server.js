@@ -187,12 +187,15 @@ const google = (() => {
   }
   const addDia = d => { const x = new Date(d + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + 1); return x.toISOString().slice(0, 10); };
   const mais1h = h => { const [a, b] = h.split(':').map(Number); const m = Math.min(a * 60 + b + 60, 23 * 60 + 59); return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
+  const emails = t => [...new Set(String(t || '').toLowerCase().match(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/g) || [])].slice(0, 50);
+  const RESP = { accepted: 'Confirmou', declined: 'Recusou', tentative: 'Talvez', needsAction: 'Aguardando' };
   function paraGoogle(e) {
     const ehMeet = /meet\.google\.com/.test(e.link || '');
     const desc = [e.notas, e.link && !ehMeet && 'Link: ' + e.link, e.formato && 'Formato: ' + e.formato, 'Criado no CRM da Câmara de Comércio Angola Brasil'].filter(Boolean).join('\n');
     const ev = { summary: e.titulo || 'Compromisso', location: e.local || '', description: desc };
     if (e.hora) { ev.start = { dateTime: e.data + 'T' + e.hora + ':00', timeZone: TZ }; ev.end = { dateTime: e.data + 'T' + (e.fim && e.fim > e.hora ? e.fim : mais1h(e.hora)) + ':00', timeZone: TZ }; }
     else { ev.start = { date: e.data }; ev.end = { date: addDia(e.data) }; }
+    const conv = emails(e.convidados); if (conv.length || e.gid) ev.attendees = conv.map(email => ({ email }));
     if (e.meet && !ehMeet) ev.conferenceData = { createRequest: { requestId: crypto.randomUUID(), conferenceSolutionKey: { type: 'hangoutsMeet' } } };
     return ev;
   }
@@ -203,21 +206,25 @@ const google = (() => {
     const fim = g.end?.dateTime ? local(g.end.dateTime).hora : '';
     const desc = String(g.description || '').replace(/\nCriado no CRM da Câmara de Comércio Angola Brasil$/, '').replace(/^Criado no CRM da Câmara de Comércio Angola Brasil$/, '');
     const link = g.hangoutLink || (g.conferenceData?.entryPoints || []).find(p => p.entryPointType === 'video')?.uri || (desc.match(/Link: (https?:\/\/\S+)/) || [])[1] || '';
-    return { titulo: String(g.summary || '(sem título)').slice(0, 300), data: ini.data, hora: ini.hora, fim, local: String(g.location || '').slice(0, 300),
+    const att = (g.attendees || []).filter(a => !a.self && !a.resource);
+    const convidados = att.map(a => a.email).join(', ');
+    const respostas = att.map(a => a.email + ': ' + (RESP[a.responseStatus] || 'Aguardando')).join('\n');
+    return { convidados, respostas, titulo: String(g.summary || '(sem título)').slice(0, 300), data: ini.data, hora: ini.hora, fim, local: String(g.location || '').slice(0, 300),
       link: link.slice(0, 500), ...(g.hangoutLink ? { meet: true } : {}), notas: desc.replace(/\n?Link: https?:\/\/\S+/, '').replace(/\n?Formato: .*/, '').trim().slice(0, 3000), gid: g.id };
   }
   async function push(e) {
     if (!e.data) return e;
     try { if (!(await token())) return e;
       const body = paraGoogle(e);
-      const cv = body.conferenceData ? '?conferenceDataVersion=1' : '';
+      const cv = '?sendUpdates=all' + (body.conferenceData ? '&conferenceDataVersion=1' : '');
       const g = e.gid ? await gapi('PATCH', '/events/' + encodeURIComponent(e.gid) + cv, body).catch(async err => { if (err.status === 404 || err.status === 410) return gapi('POST', '/events' + cv, body); throw err; }) : await gapi('POST', '/events' + cv, body);
       if (!g || !g.id) return e;
       const meet = g.hangoutLink || (g.conferenceData?.entryPoints || []).find(p => p.entryPointType === 'video')?.uri || '';
-      return { ...e, gid: g.id, google: 'ok', ...(meet ? { link: meet, meet: true } : {}) };
+      const att = (g.attendees || []).filter(a => !a.self && !a.resource);
+      return { ...e, gid: g.id, google: 'ok', convidados: att.map(a => a.email).join(', '), respostas: att.map(a => a.email + ': ' + (RESP[a.responseStatus] || 'Aguardando')).join('\n'), ...(meet ? { link: meet, meet: true } : {}) };
     } catch (err) { console.error('[google] push', err.message); return { ...e, google: 'erro' }; }
   }
-  async function remove(gid) { try { if (await token()) await gapi('DELETE', '/events/' + encodeURIComponent(gid)); } catch (err) { if (err.status !== 404 && err.status !== 410) console.error('[google] remove', err.message); } }
+  async function remove(gid) { try { if (await token()) await gapi('DELETE', '/events/' + encodeURIComponent(gid) + '?sendUpdates=all'); } catch (err) { if (err.status !== 404 && err.status !== 410) console.error('[google] remove', err.message); } }
   async function pull() {
     const c = await conf(); if (!c || !c.refresh_token || !(await token())) return;
     const lista = await store.list('eventos'); const porGid = new Map(lista.filter(e => e.gid).map(e => [e.gid, e]));
@@ -233,7 +240,7 @@ const google = (() => {
         if (g.status === 'cancelled') { if (ex) await store.del('eventos', ex.id); continue; }
         const d = doGoogle(g); if (!d.data) continue;
         if (ex) { const { id, ...resto } = ex; const novo = { ...resto, ...d, tipo: resto.tipo || 'Reunião' };
-          if (['titulo', 'data', 'hora', 'fim', 'local', 'link', 'notas'].some(k => (resto[k] || '') !== (novo[k] || ''))) await store.put('eventos', id, { ...novo, atualizado: new Date().toISOString(), por: 'Google Agenda' }); }
+          if (['titulo', 'data', 'hora', 'fim', 'local', 'link', 'notas', 'convidados', 'respostas'].some(k => (resto[k] || '') !== (novo[k] || ''))) await store.put('eventos', id, { ...novo, atualizado: new Date().toISOString(), por: 'Google Agenda' }); }
         else await store.put('eventos', 'g-' + g.id.replace(/[^a-z0-9]/gi, '').slice(0, 60), { ...d, tipo: 'Reunião', origem: 'Google Agenda', criado: new Date().toISOString(), atualizado: new Date().toISOString(), por: 'Google Agenda' });
       }
       pageToken = j.nextPageToken || ''; if (j.nextSyncToken) novoSync = j.nextSyncToken;
