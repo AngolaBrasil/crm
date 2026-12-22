@@ -188,10 +188,12 @@ const google = (() => {
   const addDia = d => { const x = new Date(d + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + 1); return x.toISOString().slice(0, 10); };
   const mais1h = h => { const [a, b] = h.split(':').map(Number); const m = Math.min(a * 60 + b + 60, 23 * 60 + 59); return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
   function paraGoogle(e) {
-    const desc = [e.notas, e.link && 'Link: ' + e.link, e.formato && 'Formato: ' + e.formato, 'Criado no CRM da Câmara de Comércio Angola Brasil'].filter(Boolean).join('\n');
+    const ehMeet = /meet\.google\.com/.test(e.link || '');
+    const desc = [e.notas, e.link && !ehMeet && 'Link: ' + e.link, e.formato && 'Formato: ' + e.formato, 'Criado no CRM da Câmara de Comércio Angola Brasil'].filter(Boolean).join('\n');
     const ev = { summary: e.titulo || 'Compromisso', location: e.local || '', description: desc };
     if (e.hora) { ev.start = { dateTime: e.data + 'T' + e.hora + ':00', timeZone: TZ }; ev.end = { dateTime: e.data + 'T' + (e.fim && e.fim > e.hora ? e.fim : mais1h(e.hora)) + ':00', timeZone: TZ }; }
     else { ev.start = { date: e.data }; ev.end = { date: addDia(e.data) }; }
+    if (e.meet && !ehMeet) ev.conferenceData = { createRequest: { requestId: crypto.randomUUID(), conferenceSolutionKey: { type: 'hangoutsMeet' } } };
     return ev;
   }
   const fmt = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
@@ -200,16 +202,19 @@ const google = (() => {
     const ini = g.start?.dateTime ? local(g.start.dateTime) : { data: g.start?.date || '', hora: '' };
     const fim = g.end?.dateTime ? local(g.end.dateTime).hora : '';
     const desc = String(g.description || '').replace(/\nCriado no CRM da Câmara de Comércio Angola Brasil$/, '').replace(/^Criado no CRM da Câmara de Comércio Angola Brasil$/, '');
-    const link = g.hangoutLink || (desc.match(/Link: (https?:\/\/\S+)/) || [])[1] || '';
+    const link = g.hangoutLink || (g.conferenceData?.entryPoints || []).find(p => p.entryPointType === 'video')?.uri || (desc.match(/Link: (https?:\/\/\S+)/) || [])[1] || '';
     return { titulo: String(g.summary || '(sem título)').slice(0, 300), data: ini.data, hora: ini.hora, fim, local: String(g.location || '').slice(0, 300),
-      link: link.slice(0, 500), notas: desc.replace(/\n?Link: https?:\/\/\S+/, '').replace(/\n?Formato: .*/, '').trim().slice(0, 3000), gid: g.id };
+      link: link.slice(0, 500), ...(g.hangoutLink ? { meet: true } : {}), notas: desc.replace(/\n?Link: https?:\/\/\S+/, '').replace(/\n?Formato: .*/, '').trim().slice(0, 3000), gid: g.id };
   }
   async function push(e) {
     if (!e.data) return e;
     try { if (!(await token())) return e;
       const body = paraGoogle(e);
-      const g = e.gid ? await gapi('PATCH', '/events/' + encodeURIComponent(e.gid), body).catch(async err => { if (err.status === 404 || err.status === 410) return gapi('POST', '/events', body); throw err; }) : await gapi('POST', '/events', body);
-      return g && g.id ? { ...e, gid: g.id, google: 'ok' } : e;
+      const cv = body.conferenceData ? '?conferenceDataVersion=1' : '';
+      const g = e.gid ? await gapi('PATCH', '/events/' + encodeURIComponent(e.gid) + cv, body).catch(async err => { if (err.status === 404 || err.status === 410) return gapi('POST', '/events' + cv, body); throw err; }) : await gapi('POST', '/events' + cv, body);
+      if (!g || !g.id) return e;
+      const meet = g.hangoutLink || (g.conferenceData?.entryPoints || []).find(p => p.entryPointType === 'video')?.uri || '';
+      return { ...e, gid: g.id, google: 'ok', ...(meet ? { link: meet, meet: true } : {}) };
     } catch (err) { console.error('[google] push', err.message); return { ...e, google: 'erro' }; }
   }
   async function remove(gid) { try { if (await token()) await gapi('DELETE', '/events/' + encodeURIComponent(gid)); } catch (err) { if (err.status !== 404 && err.status !== 410) console.error('[google] remove', err.message); } }
