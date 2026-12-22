@@ -245,13 +245,15 @@ const google = (() => {
 })();
 app.get('/api/google/status', auth, async (req, res, next) => { try { const c = await google.conf(); res.json({ configurado: google.configurado(), conectado: !!(c && c.refresh_token), conta: c?.email || '', ultimaSinc: c?.ultimaSinc || '', erro: c?.erro || '' }); } catch (e) { next(e); } });
 app.get('/api/google/conectar', auth, (req, res) => {
-  if (!google.configurado()) return res.status(400).send('Google Agenda ainda não configurado no servidor (GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET).');
+  if (!google.configurado()) return res.redirect('/#eventos');
   const st = Buffer.from(JSON.stringify({ u: req.usuario, exp: Date.now() + 10 * 60e3 })).toString('base64url'); const state = st + '.' + sign(st);
   res.redirect('https://accounts.google.com/o/oauth2/v2/auth?' + new URLSearchParams({ client_id: google.CID, redirect_uri: google.REDIRECT, response_type: 'code', access_type: 'offline', prompt: 'consent', include_granted_scopes: 'true', scope: 'openid email https://www.googleapis.com/auth/calendar.events', state }));
 });
 app.get('/api/google/retorno', auth, async (req, res, next) => {
   try {
-    const [st, sg] = String(req.query.state || '').split('.'); if (!st || !sg || sign(st) !== sg || JSON.parse(Buffer.from(st, 'base64url')).exp < Date.now()) return res.status(400).send('Pedido expirado. Volte ao CRM e tente de novo.');
+    if (!req.query.state || !req.query.code) return res.redirect('/#eventos'); // aberto direto, sem vir do Google
+    const [st, sg] = String(req.query.state).split('.'); let ok = false; try { ok = !!(st && sg && sign(st) === sg && JSON.parse(Buffer.from(st, 'base64url')).exp > Date.now()); } catch {}
+    if (!ok) return res.redirect('/#eventos');
     if (req.query.error) return res.redirect('/#eventos');
     const r = await fetch('https://oauth2.googleapis.com/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       body: new URLSearchParams({ code: String(req.query.code || ''), client_id: google.CID, client_secret: google.CSEC, redirect_uri: google.REDIRECT, grant_type: 'authorization_code' }) });
