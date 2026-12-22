@@ -24,25 +24,27 @@ if (process.env.DATABASE_URL) {
   const pool = new Pool({ connectionString: process.env.DATABASE_URL, max: 5, ssl: local ? false : { rejectUnauthorized: false } });
   store = {
     async init() {
-      await pool.query(`CREATE TABLE IF NOT EXISTS crm_registros (
+      const { rows } = await pool.query("SELECT to_regclass('public.crm_registros') AS t");
+      if (rows[0].t) return; // tabela já criada (no Supabase ela vem da migração)
+      await pool.query(`CREATE TABLE crm_registros (
         colecao TEXT NOT NULL, id TEXT NOT NULL, dados JSONB NOT NULL,
         atualizado TIMESTAMPTZ NOT NULL DEFAULT now(), PRIMARY KEY (colecao, id))`);
       // Bloqueia o acesso pela API pública do Supabase: só o servidor do CRM lê e grava.
       await pool.query('ALTER TABLE crm_registros ENABLE ROW LEVEL SECURITY');
     },
     async list(c) {
-      const { rows } = await pool.query('SELECT id, dados FROM crm_registros WHERE colecao=$1', [c]);
+      const { rows } = await pool.query('SELECT id, dados FROM public.crm_registros WHERE colecao=$1', [c]);
       return rows.map(r => ({ ...r.dados, id: r.id }));
     },
     async put(c, id, d) {
-      await pool.query(`INSERT INTO crm_registros (colecao, id, dados) VALUES ($1,$2,$3)
+      await pool.query(`INSERT INTO public.crm_registros (colecao, id, dados) VALUES ($1,$2,$3)
         ON CONFLICT (colecao, id) DO UPDATE SET dados=EXCLUDED.dados, atualizado=now()`, [c, id, d]);
     },
     async get(c, id) {
-      const { rows } = await pool.query('SELECT dados FROM crm_registros WHERE colecao=$1 AND id=$2', [c, id]);
+      const { rows } = await pool.query('SELECT dados FROM public.crm_registros WHERE colecao=$1 AND id=$2', [c, id]);
       return rows[0] ? rows[0].dados : null;
     },
-    async del(c, id) { await pool.query('DELETE FROM crm_registros WHERE colecao=$1 AND id=$2', [c, id]); }
+    async del(c, id) { await pool.query('DELETE FROM public.crm_registros WHERE colecao=$1 AND id=$2', [c, id]); }
   };
   console.log('[db] usando Postgres (Supabase)');
 } else {
