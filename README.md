@@ -64,3 +64,16 @@ Respondido, Convertido, Arquivado). "Converter em contato" cria o contato e a em
 ## Usuários
 
 `ADMIN_USER`/`ADMIN_PASS` e, para mais pessoas, `USERS="eduardo:senha,maria:senha"` (separe por vírgula).
+
+## Agenda com Google Agenda (sincronização nos dois sentidos)
+
+1. Em console.cloud.google.com crie um projeto, ative a **Google Calendar API** e configure a tela de consentimento OAuth (tipo Externo, em produção ou com seu e-mail como testador).
+2. Em *Credenciais → Criar credencial → ID do cliente OAuth → Aplicativo da Web*, adicione o URI de redirecionamento autorizado:
+   `https://crm.angolabrasil.org.br/api/google/retorno`
+3. Cadastre no CRM (Hostinger): `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` e, se quiser outra agenda que não a principal, `GOOGLE_CALENDAR_ID`.
+4. No CRM, abra **Agenda → Conectar Google Agenda** e autorize. Compromissos criados no CRM vão para o Google; os do Google aparecem no CRM (sincroniza a cada 5 minutos e ao abrir o CRM).
+
+## E-mail marketing (Hostinger Reach)
+
+Com o Reach ativo, cadastre `HOSTINGER_API_TOKEN` (hPanel → Perfil → API) e `REACH_PROFILE` (UUID do perfil do Reach).
+O botão "Enviar para e-mail marketing" aparece em cada contato e pedido; só vai quem você marcar.

@@ -8,7 +8,7 @@ const fs = require('fs');
 const path = require('path');
 
 const PORT = process.env.PORT || 3000;
-const COLECOES = ['empresas', 'contatos', 'oportunidades', 'eventos', 'pedidos'];
+const COLECOES = ['empresas', 'contatos', 'oportunidades', 'eventos', 'pedidos', 'episodios'];
 const SECRET = process.env.SESSION_SECRET || crypto.randomBytes(32).toString('hex');
 // Usuários: ADMIN_USER/ADMIN_PASS e, opcionalmente, USERS="eduardo:senha,maria:senha".
 const USUARIOS = new Map();
@@ -55,10 +55,10 @@ if (process.env.DATABASE_URL) {
   const persist = () => { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, JSON.stringify(mem, null, 2)); };
   store = {
     async init() { try { mem = JSON.parse(fs.readFileSync(file, 'utf8')); } catch { mem = {}; } COLECOES.forEach(c => mem[c] ||= {}); },
-    async list(c) { return Object.entries(mem[c]).map(([id, d]) => ({ ...d, id })); },
-    async put(c, id, d) { mem[c][id] = d; persist(); },
-    async get(c, id) { return mem[c][id] || null; },
-    async del(c, id) { delete mem[c][id]; persist(); }
+    async list(c) { return Object.entries(mem[c] ||= {}).map(([id, d]) => ({ ...d, id })); },
+    async put(c, id, d) { (mem[c] ||= {})[id] = d; persist(); },
+    async get(c, id) { return (mem[c] || {})[id] || null; },
+    async del(c, id) { if (mem[c]) delete mem[c][id]; persist(); }
   };
   console.log('[db] DATABASE_URL não definido — usando arquivo data/db.json (apenas para testes)');
 }
@@ -102,21 +102,26 @@ app.post('/api/logout', (req, res) => { res.clearCookie('crm_sessao'); res.json(
 app.get('/api/sessao', (req, res) => { const s = readToken(req); res.json(s ? { ok: true, usuario: s.u } : { ok: false }); });
 
 const auth = (req, res, next) => { const s = readToken(req); if (!s) return res.status(401).json({ erro: 'Faça login.' }); req.usuario = s.u; next(); };
-const col = (req, res, next) => COLECOES.includes(req.params.col) ? next() : res.status(404).json({ erro: 'Coleção inválida.' });
+const col = (req, res, next) => COLECOES.includes(req.params.col) ? next() : next('route');
 const limpa = b => { const o = {}; for (const [k, v] of Object.entries(b || {})) if (k !== 'id' && /^[a-z_]{1,30}$/i.test(k) && ['string', 'number', 'boolean'].includes(typeof v)) o[k] = typeof v === 'string' ? v.slice(0, 5000) : v; return o; };
 
 app.get('/api/tudo', auth, async (req, res, next) => {
-  try { const out = {}; for (const c of COLECOES) out[c] = await store.list(c); res.json(out); } catch (e) { next(e); }
+  try { await google.pullSeVencido(); const out = {}; for (const c of COLECOES) out[c] = await store.list(c); res.json(out); } catch (e) { next(e); }
 });
 app.post('/api/:col', auth, col, async (req, res, next) => {
-  try { const id = crypto.randomUUID(); const d = { ...limpa(req.body), criado: new Date().toISOString(), atualizado: new Date().toISOString(), por: req.usuario }; await store.put(req.params.col, id, d); res.json({ ...d, id }); } catch (e) { next(e); }
+  try { const id = crypto.randomUUID(); let d = { ...limpa(req.body), criado: new Date().toISOString(), atualizado: new Date().toISOString(), por: req.usuario };
+    if (req.params.col === 'eventos') d = await google.push(d);
+    await store.put(req.params.col, id, d); res.json({ ...d, id }); } catch (e) { next(e); }
 });
 app.put('/api/:col/:id', auth, col, async (req, res, next) => {
   try { const atual = await store.get(req.params.col, req.params.id); if (!atual) return res.status(404).json({ erro: 'Registro não encontrado.' });
-    const d = { ...atual, ...limpa(req.body), atualizado: new Date().toISOString(), por: req.usuario }; await store.put(req.params.col, req.params.id, d); res.json({ ...d, id: req.params.id }); } catch (e) { next(e); }
+    let d = { ...atual, ...limpa(req.body), atualizado: new Date().toISOString(), por: req.usuario };
+    if (req.params.col === 'eventos') d = await google.push(d);
+    await store.put(req.params.col, req.params.id, d); res.json({ ...d, id: req.params.id }); } catch (e) { next(e); }
 });
 app.delete('/api/:col/:id', auth, col, async (req, res, next) => {
-  try { await store.del(req.params.col, req.params.id); res.json({ ok: true }); } catch (e) { next(e); }
+  try { if (req.params.col === 'eventos') { const a = await store.get('eventos', req.params.id); if (a && a.gid) await google.remove(a.gid); }
+    await store.del(req.params.col, req.params.id); res.json({ ok: true }); } catch (e) { next(e); }
 });
 
 /* ---------- entrada de formulários do site ---------- */
@@ -152,6 +157,131 @@ app.post('/api/entrada/formulario', async (req, res, next) => {
     if (!b || typeof b !== 'object' || Array.isArray(b)) return res.status(400).json({ erro: 'Formato inválido.' });
     if (String(b.website || '').trim()) return res.json({ ok: true });
     res.json({ ok: true, ...(await salvarPedido(b)) });
+  } catch (e) { next(e); }
+});
+
+/* ---------- Google Agenda (sincronização nos dois sentidos) ---------- */
+// Variáveis: GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, PUBLIC_URL (ex.: https://crm.angolabrasil.org.br),
+// GOOGLE_CALENDAR_ID (opcional; padrão "primary"). O token da conta fica no banco (config/google).
+const TZ = 'America/Sao_Paulo';
+const google = (() => {
+  const CID = process.env.GOOGLE_CLIENT_ID, CSEC = process.env.GOOGLE_CLIENT_SECRET;
+  const CAL = encodeURIComponent(process.env.GOOGLE_CALENDAR_ID || 'primary');
+  const URLP = (process.env.PUBLIC_URL || 'https://crm.angolabrasil.org.br').replace(/\/$/, '');
+  const REDIRECT = URLP + '/api/google/retorno';
+  let cache = { token: null, exp: 0 }, ultimo = 0, rodando = null;
+  const configurado = () => !!(CID && CSEC);
+  const conf = async () => (await store.get('config', 'google')) || null;
+  async function token() {
+    const c = await conf(); if (!configurado() || !c || !c.refresh_token) return null;
+    if (cache.token && cache.exp > Date.now() + 60e3) return cache.token;
+    const r = await fetch('https://oauth2.googleapis.com/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ client_id: CID, client_secret: CSEC, refresh_token: c.refresh_token, grant_type: 'refresh_token' }) });
+    const j = await r.json(); if (!r.ok) { console.error('[google] token', j.error); if (j.error === 'invalid_grant') await store.put('config', 'google', { ...c, refresh_token: null, erro: 'Acesso revogado — conecte de novo.' }); return null; }
+    cache = { token: j.access_token, exp: Date.now() + j.expires_in * 1000 }; return cache.token;
+  }
+  async function gapi(method, p, body) {
+    const t = await token(); if (!t) return null;
+    const r = await fetch('https://www.googleapis.com/calendar/v3/calendars/' + CAL + p, { method, headers: { Authorization: 'Bearer ' + t, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+    if (r.status === 204) return {}; const j = await r.json().catch(() => ({})); if (!r.ok) { const e = new Error('Google ' + r.status + ': ' + (j.error?.message || '')); e.status = r.status; throw e; } return j;
+  }
+  const addDia = d => { const x = new Date(d + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + 1); return x.toISOString().slice(0, 10); };
+  const mais1h = h => { const [a, b] = h.split(':').map(Number); const m = Math.min(a * 60 + b + 60, 23 * 60 + 59); return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
+  function paraGoogle(e) {
+    const desc = [e.notas, e.link && 'Link: ' + e.link, e.formato && 'Formato: ' + e.formato, 'Criado no CRM da Câmara de Comércio Angola Brasil'].filter(Boolean).join('\n');
+    const ev = { summary: e.titulo || 'Compromisso', location: e.local || '', description: desc };
+    if (e.hora) { ev.start = { dateTime: e.data + 'T' + e.hora + ':00', timeZone: TZ }; ev.end = { dateTime: e.data + 'T' + (e.fim && e.fim > e.hora ? e.fim : mais1h(e.hora)) + ':00', timeZone: TZ }; }
+    else { ev.start = { date: e.data }; ev.end = { date: addDia(e.data) }; }
+    return ev;
+  }
+  const fmt = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+  function local(dt) { const p = Object.fromEntries(fmt.formatToParts(new Date(dt)).map(x => [x.type, x.value])); return { data: `${p.year}-${p.month}-${p.day}`, hora: `${p.hour}:${p.minute}` }; }
+  function doGoogle(g) {
+    const ini = g.start?.dateTime ? local(g.start.dateTime) : { data: g.start?.date || '', hora: '' };
+    const fim = g.end?.dateTime ? local(g.end.dateTime).hora : '';
+    const desc = String(g.description || '').replace(/\nCriado no CRM da Câmara de Comércio Angola Brasil$/, '').replace(/^Criado no CRM da Câmara de Comércio Angola Brasil$/, '');
+    const link = g.hangoutLink || (desc.match(/Link: (https?:\/\/\S+)/) || [])[1] || '';
+    return { titulo: String(g.summary || '(sem título)').slice(0, 300), data: ini.data, hora: ini.hora, fim, local: String(g.location || '').slice(0, 300),
+      link: link.slice(0, 500), notas: desc.replace(/\n?Link: https?:\/\/\S+/, '').replace(/\n?Formato: .*/, '').trim().slice(0, 3000), gid: g.id };
+  }
+  async function push(e) {
+    if (!e.data) return e;
+    try { if (!(await token())) return e;
+      const body = paraGoogle(e);
+      const g = e.gid ? await gapi('PATCH', '/events/' + encodeURIComponent(e.gid), body).catch(async err => { if (err.status === 404 || err.status === 410) return gapi('POST', '/events', body); throw err; }) : await gapi('POST', '/events', body);
+      return g && g.id ? { ...e, gid: g.id, google: 'ok' } : e;
+    } catch (err) { console.error('[google] push', err.message); return { ...e, google: 'erro' }; }
+  }
+  async function remove(gid) { try { if (await token()) await gapi('DELETE', '/events/' + encodeURIComponent(gid)); } catch (err) { if (err.status !== 404 && err.status !== 410) console.error('[google] remove', err.message); } }
+  async function pull() {
+    const c = await conf(); if (!c || !c.refresh_token || !(await token())) return;
+    const lista = await store.list('eventos'); const porGid = new Map(lista.filter(e => e.gid).map(e => [e.gid, e]));
+    let pageToken = '', syncToken = c.syncToken || '', novoSync = '';
+    do {
+      const q = new URLSearchParams({ singleEvents: 'true', maxResults: '250', showDeleted: 'true' });
+      if (syncToken) q.set('syncToken', syncToken); else q.set('timeMin', new Date(Date.now() - 60 * 864e5).toISOString());
+      if (pageToken) q.set('pageToken', pageToken);
+      let j; try { j = await gapi('GET', '/events?' + q); } catch (err) { if (err.status === 410) { await store.put('config', 'google', { ...c, syncToken: '' }); return pull(); } throw err; }
+      if (!j) return;
+      for (const g of j.items || []) {
+        const ex = porGid.get(g.id);
+        if (g.status === 'cancelled') { if (ex) await store.del('eventos', ex.id); continue; }
+        const d = doGoogle(g); if (!d.data) continue;
+        if (ex) { const { id, ...resto } = ex; const novo = { ...resto, ...d, tipo: resto.tipo || 'Reunião' };
+          if (['titulo', 'data', 'hora', 'fim', 'local', 'link', 'notas'].some(k => (resto[k] || '') !== (novo[k] || ''))) await store.put('eventos', id, { ...novo, atualizado: new Date().toISOString(), por: 'Google Agenda' }); }
+        else await store.put('eventos', 'g-' + g.id.replace(/[^a-z0-9]/gi, '').slice(0, 60), { ...d, tipo: 'Reunião', origem: 'Google Agenda', criado: new Date().toISOString(), atualizado: new Date().toISOString(), por: 'Google Agenda' });
+      }
+      pageToken = j.nextPageToken || ''; if (j.nextSyncToken) novoSync = j.nextSyncToken;
+    } while (pageToken);
+    if (novoSync) await store.put('config', 'google', { ...(await conf()), syncToken: novoSync, ultimaSinc: new Date().toISOString(), erro: null });
+  }
+  async function pullSeVencido() {
+    if (!configurado() || Date.now() - ultimo < 60e3) return; ultimo = Date.now();
+    rodando = rodando || pull().catch(e => console.error('[google] pull', e.message)).finally(() => { rodando = null; });
+    await Promise.race([rodando, new Promise(r => setTimeout(r, 4000))]);
+  }
+  setInterval(() => { ultimo = 0; pullSeVencido(); }, 5 * 60e3).unref();
+  return { configurado, conf, push, remove, pull, pullSeVencido, CID, CSEC, REDIRECT, limparCache: () => { cache = { token: null, exp: 0 }; ultimo = 0; } };
+})();
+app.get('/api/google/status', auth, async (req, res, next) => { try { const c = await google.conf(); res.json({ configurado: google.configurado(), conectado: !!(c && c.refresh_token), conta: c?.email || '', ultimaSinc: c?.ultimaSinc || '', erro: c?.erro || '' }); } catch (e) { next(e); } });
+app.get('/api/google/conectar', auth, (req, res) => {
+  if (!google.configurado()) return res.status(400).send('Google Agenda ainda não configurado no servidor (GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET).');
+  const st = Buffer.from(JSON.stringify({ u: req.usuario, exp: Date.now() + 10 * 60e3 })).toString('base64url'); const state = st + '.' + sign(st);
+  res.redirect('https://accounts.google.com/o/oauth2/v2/auth?' + new URLSearchParams({ client_id: google.CID, redirect_uri: google.REDIRECT, response_type: 'code', access_type: 'offline', prompt: 'consent', include_granted_scopes: 'true', scope: 'openid email https://www.googleapis.com/auth/calendar.events', state }));
+});
+app.get('/api/google/retorno', auth, async (req, res, next) => {
+  try {
+    const [st, sg] = String(req.query.state || '').split('.'); if (!st || !sg || sign(st) !== sg || JSON.parse(Buffer.from(st, 'base64url')).exp < Date.now()) return res.status(400).send('Pedido expirado. Volte ao CRM e tente de novo.');
+    if (req.query.error) return res.redirect('/#eventos');
+    const r = await fetch('https://oauth2.googleapis.com/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ code: String(req.query.code || ''), client_id: google.CID, client_secret: google.CSEC, redirect_uri: google.REDIRECT, grant_type: 'authorization_code' }) });
+    const j = await r.json(); if (!r.ok || !j.refresh_token) return res.status(400).send('O Google não devolveu a autorização. Tente de novo.');
+    let email = ''; try { email = JSON.parse(Buffer.from(j.id_token.split('.')[1], 'base64url')).email || ''; } catch {}
+    await store.put('config', 'google', { refresh_token: j.refresh_token, email, conectadoPor: req.usuario, conectadoEm: new Date().toISOString(), syncToken: '' });
+    google.limparCache(); google.pull().catch(e => console.error('[google] primeira sinc', e.message));
+    res.redirect('/#eventos');
+  } catch (e) { next(e); }
+});
+app.post('/api/google/desconectar', auth, async (req, res, next) => { try { await store.del('config', 'google'); google.limparCache(); res.json({ ok: true }); } catch (e) { next(e); } });
+app.post('/api/google/sincronizar', auth, async (req, res) => { try { await google.pull(); res.json({ ok: true }); } catch (e) { res.status(502).json({ erro: 'Falha ao sincronizar com o Google.' }); } });
+
+/* ---------- E-mail marketing (Hostinger Reach) ---------- */
+// Variáveis: HOSTINGER_API_TOKEN e REACH_PROFILE (UUID do perfil do Reach).
+app.get('/api/reach/status', auth, (req, res) => res.json({ configurado: !!(process.env.HOSTINGER_API_TOKEN && process.env.REACH_PROFILE) }));
+app.post('/api/reach/:col/:id', auth, async (req, res, next) => {
+  try {
+    if (!['contatos', 'pedidos'].includes(req.params.col)) return res.status(404).json({ erro: 'Coleção inválida.' });
+    if (!process.env.HOSTINGER_API_TOKEN || !process.env.REACH_PROFILE) return res.status(400).json({ erro: 'E-mail marketing ainda não configurado (ative o Hostinger Reach).' });
+    const x = await store.get(req.params.col, req.params.id); if (!x) return res.status(404).json({ erro: 'Registro não encontrado.' });
+    if (!x.email) return res.status(400).json({ erro: 'Este registro não tem e-mail.' });
+    const partes = String(x.nome || '').trim().split(/\s+/); const tel = String(x.telefone || '').replace(/[^\d+]/g, '');
+    const body = { email: x.email, name: partes[0] || '', surname: partes.slice(1).join(' '), note: ('CRM: ' + (x.assunto || x.cargo || req.params.col)).slice(0, 75) };
+    if (/^\+\d{7,15}$/.test(tel)) body.phone = tel;
+    const r = await fetch('https://developers.hostinger.com/api/reach/v1/profiles/' + encodeURIComponent(process.env.REACH_PROFILE) + '/contacts', { method: 'POST',
+      headers: { Authorization: 'Bearer ' + process.env.HOSTINGER_API_TOKEN, 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body) });
+    if (!r.ok) { const t = await r.text(); console.error('[reach]', r.status, t.slice(0, 300)); return res.status(502).json({ erro: 'O Reach recusou o contato (' + r.status + ').' }); }
+    const d = { ...x, reach: new Date().toISOString() }; delete d.id; await store.put(req.params.col, req.params.id, d);
+    res.json({ ok: true, reach: d.reach });
   } catch (e) { next(e); }
 });
 

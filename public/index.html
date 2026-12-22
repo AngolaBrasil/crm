@@ -37,7 +37,7 @@ main{padding:20px clamp(14px,2.4vw,32px) 48px;display:flex;flex-direction:column
 .search{flex:1;display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:0 16px;min-height:46px}
 .search input{border:0;background:none;outline:none;flex:1;font-size:16px;min-height:44px}
 .search:focus-within{border-color:var(--gold)}
-.btn{border:0;border-radius:10px;background:var(--gold);color:#081445;font-weight:700;padding:0 18px;min-height:44px;cursor:pointer;white-space:nowrap}
+.btn{text-decoration:none;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:10px;background:var(--gold);color:#081445;font-weight:700;padding:0 18px;min-height:44px;cursor:pointer;white-space:nowrap}
 .btn.ghost{background:none;border:1px solid var(--line);color:var(--ink);font-weight:600}.btn.dan{background:var(--red);color:#fff}
 .btn:focus-visible,nav a:focus-visible,.ic:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .hero{border-radius:18px;overflow:hidden;position:relative;background:radial-gradient(120% 140% at 85% 0%,#1a2a78 0,#081445 55%,#050d33 100%);color:#fff;padding:clamp(22px,3.5vw,42px);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center}
@@ -57,6 +57,24 @@ main{padding:20px clamp(14px,2.4vw,32px) 48px;display:flex;flex-direction:column
 .tag{font-size:12px;font-weight:700;color:light-dark(#081445,#f5bd4f);background:light-dark(#efe8d6,#16245e);border-radius:6px;padding:2px 8px}
 .ped-msg{color:var(--mute);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .st-Novo{background:#f5bd4f;color:#081445}.st-Ematendimento{background:light-dark(#e4e8f6,#1d2b66);color:light-dark(#22447a,#9cc0f2)}.st-Respondido{background:light-dark(#e2f2e8,#163a28);color:light-dark(#1d6b3e,#8fe0b0)}.st-Convertido{background:light-dark(#081445,#f5f1e8);color:light-dark(#f5f1e8,#081445)}.st-Arquivado{background:light-dark(#eee8da,#1d2b66);color:var(--mute)}
+.calnav{display:flex;align-items:center;gap:8px;margin-bottom:10px}.calnav strong{font:600 22px/1 var(--serif);min-width:9em;text-align:center}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.cw{font-size:12px;color:var(--mute);padding:6px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);text-transform:uppercase;letter-spacing:.05em}
+.cd{min-height:96px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:4px;display:flex;flex-direction:column;gap:3px}.cd.out{background:light-dark(#faf7ef,#081445)}
+.cdn{all:unset;cursor:pointer;font-size:13px;font-weight:600;width:28px;height:28px;display:grid;place-items:center;border-radius:99px}.cdn:hover,.cdn:focus-visible{background:var(--bg);outline:2px solid var(--gold)}
+.cd.hoje .cdn{background:var(--gold);color:#081445}
+.ce{all:unset;box-sizing:border-box;cursor:pointer;font-size:12px;line-height:1.25;padding:3px 6px;border-radius:6px;background:light-dark(#efe8d6,#16245e);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-left:3px solid var(--gold)}.ce:focus-visible{outline:2px solid var(--gold)}
+.t-Reunião{border-left-color:#5b7bd5}.t-Gravação{border-left-color:#c8102e}.t-Evento{border-left-color:var(--gold)}.t-Visita,.t-Missão{border-left-color:#2e9b5a}
+.more{font-size:11px;color:var(--mute);padding-left:4px}
+.gst{font-size:13px;color:var(--mute)}.gst.ok{color:light-dark(#1d6b3e,#8fe0b0)}.gst.err{color:light-dark(#b3141c,#ff9a9a)}
+.eps{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+.ep{display:grid;grid-template-columns:72px minmax(0,1fr);background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.ep-n{background:var(--side);color:var(--gold);font:600 22px/1 var(--serif);display:grid;place-items:center;writing-mode:vertical-rl;transform:rotate(180deg);letter-spacing:.08em}
+.ep-b{padding:16px;display:flex;flex-direction:column;gap:6px}.ep h3{margin:0;font:600 21px/1.15 var(--serif)}
+.guests{display:flex;flex-wrap:wrap;gap:6px}.gchip{all:unset;font-size:13px;padding:4px 10px;border-radius:99px;background:light-dark(#efe8d6,#16245e)}button.gchip{cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.cap .form{margin:8px 0 0}
+@media(max-width:700px){.cd{min-height:64px}.ce{font-size:0;padding:0;height:6px;border-left-width:0;background:var(--gold)}.ce b{display:none}.g2{grid-template-columns:minmax(0,1fr)}.ep{grid-template-columns:52px minmax(0,1fr)}}
 .pdet{display:grid;gap:12px}.pdet blockquote{margin:0;padding:12px 14px;border-left:3px solid var(--gold);background:var(--bg);border-radius:8px;white-space:pre-wrap}
 .pdet dl{display:grid;grid-template-columns:minmax(90px,max-content) minmax(0,1fr);gap:6px 14px;margin:0;font-size:14px}.pdet dt{color:var(--mute)}.pdet dd{margin:0;overflow-wrap:anywhere}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
@@ -187,19 +205,24 @@ tr:hover td{background:light-dark(#fbf8f0,#10205c)}
 {
 const ETAPAS=['Prospecção','Qualificação','Proposta','Negociação','Fechada','Perdida'];
 const PAISES=['Angola','Brasil','Portugal','Moçambique','Cabo Verde','Outro'];
+const ORIGENS=['Evento','Site','Indicação','Rede social','Podcast','Outro'];
+const TIPOS=['Reunião','Evento','Gravação do podcast','Visita','Missão','Outro'];
+const EPST=['Pauta','Convidados confirmados','Gravado','Publicado'];
 const S={
  empresas:{t:'Empresas',one:'empresa',f:[['nome','Nome','text',1],['pais','País','sel',0,PAISES],['setor','Setor','text'],['cidade','Cidade','text'],['site','Site','url'],['parceiro','Parceiro da rede','chk'],['notas','Notas','area']]},
- contatos:{t:'Contatos',one:'contato',f:[['nome','Nome','text',1],['cargo','Cargo','text'],['empresa','Empresa','emp'],['email','E-mail','email'],['telefone','Telefone / WhatsApp','tel'],['pais','País','sel',0,PAISES],['notas','Notas','area']]},
+ contatos:{t:'Contatos',one:'contato',f:[['nome','Nome','text',1],['cargo','Cargo','text'],['empresa','Empresa','emp'],['email','E-mail','email'],['telefone','Telefone / WhatsApp','tel'],['pais','País','sel',0,PAISES],['origem','Origem','sel',0,ORIGENS],['evento','Evento onde conheceu','ev'],['assunto','Assunto / interesse','text'],['notas','Notas','area']]},
  oportunidades:{t:'Oportunidades',one:'oportunidade',f:[['titulo','Título','text',1],['empresa','Empresa','emp'],['etapa','Etapa','sel',0,ETAPAS],['valor','Valor estimado (USD)','num'],['prioridade','Prioridade','sel',0,['Alta','Média','Baixa']],['responsavel','Responsável','text'],['proxima','Próxima ação','text'],['notas','Notas','area']]},
- eventos:{t:'Eventos',one:'evento',f:[['titulo','Título','text',1],['data','Data','date',1],['hora','Hora','time'],['formato','Formato','sel',0,['Presencial','Online','Híbrido']],['local','Local ou plataforma','text'],['link','Link','url'],['notas','Notas','area']]}
+ eventos:{t:'Agenda',one:'compromisso',f:[['titulo','Título','text',1],['tipo','Tipo','sel',0,TIPOS],['data','Data','date',1],['hora','Início','time'],['fim','Término','time'],['formato','Formato','sel',0,['Presencial','Online','Híbrido']],['local','Local ou plataforma','text'],['link','Link','url'],['notas','Notas','area']]},
+ episodios:{t:'Podcast',one:'episódio',f:[['numero','Nº do episódio','num'],['titulo','Título','text',1],['status','Status','sel',0,EPST],['data','Data de publicação ou gravação','date'],['tema','Tema / assunto','text'],['convidados','Convidados (separe por vírgula)','text'],['apresentador','Apresentador','text'],['link','Link do episódio (YouTube/Spotify)','url'],['cortes','Cortes publicados','num'],['notas','Notas, pauta e roteiro','area']]}
 };
-const ICON={pedidos:'<path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/>',dashboard:'<path d="M3 11 12 3l9 8v10h-6v-6H9v6H3z"/>',empresas:'<path d="M4 21V5l8-2v18M12 9h8v12M7 8h2M7 12h2M7 16h2M15 13h2M15 17h2"/>',contatos:'<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 11a3 3 0 1 0 0-6M22 21c0-3-2-5-4-5"/>',oportunidades:'<path d="m2 12 5-5 4 3 4-4 7 7-7 7-4-4-4 3z"/>',eventos:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'};
+const ICON={cartoes:'<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="8.5" cy="12" r="2"/><path d="M13 10h5M13 14h3"/>',podcast:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/>',pedidos:'<path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/>',dashboard:'<path d="M3 11 12 3l9 8v10h-6v-6H9v6H3z"/>',empresas:'<path d="M4 21V5l8-2v18M12 9h8v12M7 8h2M7 12h2M7 16h2M15 13h2M15 17h2"/>',contatos:'<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 11a3 3 0 1 0 0-6M22 21c0-3-2-5-4-5"/>',oportunidades:'<path d="m2 12 5-5 4 3 4-4 7 7-7 7-4-4-4 3z"/>',eventos:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'};
 const svg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${ICON[k]}</svg>`;
-const VIEWS=['dashboard','pedidos','empresas','contatos','oportunidades','eventos'];
-const NAMES={dashboard:'Dashboard',pedidos:'Pedidos do site',empresas:'Empresas',contatos:'Contatos',oportunidades:'Oportunidades',eventos:'Eventos'};
+const VIEWS=['dashboard','pedidos','eventos','cartoes','contatos','empresas','oportunidades','podcast'];
+const NAMES={dashboard:'Dashboard',pedidos:'Pedidos do site',cartoes:'Cartões de evento',podcast:'Podcast',empresas:'Empresas',contatos:'Contatos',oportunidades:'Oportunidades',eventos:'Agenda'};
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
-const state={empresas:[],contatos:[],oportunidades:[],eventos:[],pedidos:[]};
+const state={empresas:[],contatos:[],oportunidades:[],eventos:[],pedidos:[],episodios:[]};
+let gst=null,reachOk=false,mes=new Date(),capEv=(()=>{try{return localStorage.getItem('crm_ev')||''}catch(e){return ''}})();
 const PST=['Novo','Em atendimento','Respondido','Convertido','Arquivado'];let pf={a:'',s:'abertos'};
 let q='';
 const usd=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'USD',maximumFractionDigits:0});
@@ -210,7 +233,7 @@ const cur=()=>{const h=location.hash.slice(1);return VIEWS.includes(h)?h:'dashbo
 const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),2600)};
 const match=o=>!q||Object.values(o).some(v=>String(v).toLowerCase().includes(q))||empName(o.empresa).toLowerCase().includes(q);
 
-function navRender(){const n=state.pedidos.filter(x=>x.status==='Novo').length;$('nav').innerHTML=VIEWS.map(v=>`<a href="#${v}" class="${cur()===v?'on':''}">${svg(v)}${NAMES[v]}${v==='pedidos'&&n?`<span class="nb">${n}</span>`:''}</a>`).join('')}
+function navRender(){setTimeout(()=>{const nv=$('nav'),a=nv.querySelector('.on');if(a&&nv.scrollWidth>nv.clientWidth)nv.scrollLeft=a.offsetLeft-nv.clientWidth/2+a.offsetWidth/2},0);const n=state.pedidos.filter(x=>x.status==='Novo').length;$('nav').innerHTML=VIEWS.map(v=>`<a href="#${v}" class="${cur()===v?'on':''}">${svg(v)}${NAMES[v]}${v==='pedidos'&&n?`<span class="nb">${n}</span>`:''}</a>`).join('')}
 
 function dash(){
   const em=state.empresas.filter(match),ct=state.contatos.filter(match),op=state.oportunidades.filter(match);
@@ -249,6 +272,7 @@ function evRow(e){const [y,m,d]=(e.data||'').split('-');return `<div class="ev">
 
 function cell(k,f,o){const [key,,type]=f;let v=o[key];
   if(type==='emp')return esc(empName(v));
+  if(type==='ev')return esc(evName(v));
   if(type==='chk')return v?'Sim':'';
   if(type==='num')return v?usd.format(+v):'';
   if(type==='url'&&/^https:\/\//.test(v||''))return `<a href="${esc(v)}" target="_blank" rel="noopener" style="color:var(--gold2)">${esc(v.replace(/^https:\/\//,''))}</a>`;
@@ -299,36 +323,94 @@ function openPed(id){
    ${x.mensagem?`<blockquote>${esc(x.mensagem)}</blockquote>`:''}
    <dl>${linhas.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
    <label>Notas internas<textarea name="notas" rows="3">${esc(x.notas||'')}</textarea></label></div>`;
-  $('mrow').innerHTML=`<button class="btn ghost" data-pdel="${esc(id)}">Excluir</button><button class="btn ghost" data-conv="${esc(id)}"${x.status==='Convertido'?' disabled':''}>Converter em contato</button><button class="btn" data-psave>Salvar</button>`;
+  $('mrow').innerHTML=`<button class="btn ghost" data-pdel="${esc(id)}">Excluir</button><button class="btn ghost" data-reach="pedidos" data-id="${esc(id)}"${x.email?'':' disabled'}>${x.reach?'✓ No e-mail mkt':'E-mail marketing'}</button><button class="btn ghost" data-conv="${esc(id)}"${x.status==='Convertido'?' disabled':''}>Converter em contato</button><button class="btn" data-psave>Salvar</button>`;
   $('ov').classList.add('on');
 }
 async function convert(id){
   const x=state.pedidos.find(p=>p.id===id);if(!x)return;
   let empId='';
   if(x.empresa){const e=state.empresas.find(e=>String(e.nome).toLowerCase()===x.empresa.toLowerCase());if(e)empId=e.id;else{try{const r=await api('POST','/api/empresas',{nome:x.empresa,notas:'Criada a partir de pedido do site ('+x.assunto+')'});state.empresas.push(r);empId=r.id}catch(e){}}}
-  try{const c=await api('POST','/api/contatos',{nome:x.nome||x.email,email:x.email,telefone:x.telefone,empresa:empId,cargo:(x.campos||{}).cargo||'',pais:(x.campos||{}).pais||'',notas:'Pedido do site: '+x.assunto+(x.mensagem?'\n'+x.mensagem:'')});state.contatos.push(c);
+  try{const c=await api('POST','/api/contatos',{nome:x.nome||x.email,email:x.email,telefone:x.telefone,empresa:empId,cargo:(x.campos||{}).cargo||'',pais:(x.campos||{}).pais||'',origem:'Site',assunto:x.assunto,notas:'Pedido do site: '+x.assunto+(x.mensagem?'\n'+x.mensagem:'')});state.contatos.push(c);
     await write('pedidos',id,{status:'Convertido'});close();toast('Contato criado'+(empId?' e ligado à empresa':''))}catch(e){toast('Não foi possível converter.')}
 }
-function render(){navRender();const v=cur();$('view').innerHTML=v==='dashboard'?dash():v==='pedidos'?pedidos():v==='oportunidades'?kanban():list(v)}
+const evName=id=>{const e=state.eventos.find(x=>x.id===id);return e?e.titulo:''};
+function evOpts(v){const l=[...state.eventos].filter(e=>e.tipo!=='Reunião'||e.id===v).sort((a,b)=>String(b.data).localeCompare(String(a.data)));return l.map(e=>`<option value="${esc(e.id)}"${e.id===v?' selected':''}>${esc(e.titulo)}${e.data?' · '+esc(e.data.split('-').reverse().join('/')):''}</option>`).join('')}
+const MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+function agenda(){
+  const y=mes.getFullYear(),m=mes.getMonth(),first=new Date(y,m,1),start=(first.getDay()+6)%7,dias=new Date(y,m+1,0).getDate();
+  const pad=n=>String(n).padStart(2,'0'),key=d=>`${y}-${pad(m+1)}-${pad(d)}`;
+  const ev=state.eventos.filter(match),por={};for(const e of ev)(por[e.data]=por[e.data]||[]).push(e);
+  for(const k in por)por[k].sort((a,b)=>String(a.hora||'').localeCompare(String(b.hora||'')));
+  let cells='';for(let i=0;i<start;i++)cells+='<div class="cd out"></div>';
+  for(let d=1;d<=dias;d++){const k=key(d),l=por[k]||[];cells+=`<div class="cd${k===today?' hoje':''}"><button class="cdn" data-novo="${k}" aria-label="Novo compromisso em ${d} de ${MESES[m]}">${d}</button>${l.slice(0,3).map(e=>`<button class="ce t-${esc(String(e.tipo||'Outro').split(' ')[0])}" data-edit="eventos" data-id="${esc(e.id)}">${e.hora?`<b>${esc(e.hora)}</b> `:''}${esc(e.titulo)}</button>`).join('')}${l.length>3?`<span class="more">+${l.length-3}</span>`:''}</div>`}
+  const prox=ev.filter(e=>(e.data||'')>=today).sort((a,b)=>(a.data+(a.hora||'')).localeCompare(b.data+(b.hora||''))).slice(0,8);
+  const g=gst||{};
+  const gbar=!g.configurado?`<span class="gst">Google Agenda: aguardando configuração no servidor</span>`:g.conectado?`<span class="gst ok">● Sincronizado com ${esc(g.conta||'Google Agenda')}</span><button class="link" data-gsync>Sincronizar agora</button><button class="link" data-gdesc>Desconectar</button>`:`<a class="btn ghost" href="/api/google/conectar">Conectar Google Agenda</a>${g.erro?`<span class="gst err">${esc(g.erro)}</span>`:''}`;
+  return `<section class="card"><div class="hd"><h2>Agenda</h2><div class="row" style="align-items:center">${gbar}<button class="btn" data-new="eventos">+ Compromisso</button></div></div>
+   <div class="calnav"><button class="ic" data-mes="-1" aria-label="Mês anterior">‹</button><strong>${MESES[m][0].toUpperCase()+MESES[m].slice(1)} de ${y}</strong><button class="ic" data-mes="1" aria-label="Próximo mês">›</button><button class="link" data-mes="0">Hoje</button></div>
+   <div class="cal"><div class="cw">seg</div><div class="cw">ter</div><div class="cw">qua</div><div class="cw">qui</div><div class="cw">sex</div><div class="cw">sáb</div><div class="cw">dom</div>${cells}</div></section>
+   <section class="card"><div class="hd"><h2>Próximos compromissos</h2></div>${prox.map(e=>`<button class="ped" data-edit="eventos" data-id="${esc(e.id)}"><span class="ped-top"><strong>${esc(e.titulo)}</strong>${e.tipo?`<span class="tag">${esc(e.tipo)}</span>`:''}${e.gid?'<span class="sub" style="margin-left:auto">Google ✓</span>':''}</span><span class="sub">${esc(e.data.split('-').reverse().join('/'))}${e.hora?' · '+esc(e.hora)+(e.fim?'–'+esc(e.fim):''):' · dia inteiro'}${e.local?' · '+esc(e.local):''}</span></button>`).join('')||'<p class="empty">Nenhum compromisso futuro.</p>'}</section>`;
+}
+function podcast(){
+  const l=state.episodios.filter(match).sort((a,b)=>(+b.numero||0)-(+a.numero||0)||String(b.data).localeCompare(String(a.data)));
+  const cont=n=>state.contatos.find(c=>String(c.nome).toLowerCase()===n.toLowerCase());
+  return `<section><div class="hd"><h2>Podcast Roda de Negrócios <span class="sub">(${l.length} episódios)</span></h2><button class="btn" data-new="episodios">+ Episódio</button></div>
+  <div class="eps">${l.map(e=>`<article class="ep"><div class="ep-n">${e.numero?'EP '+esc(String(e.numero).padStart(2,'0')):'EP'}</div><div class="ep-b">
+   <div class="ped-top"><span class="pill ${e.status==='Publicado'?'st-Respondido':e.status==='Gravado'?'st-Ematendimento':'st-Novo'}">${esc(e.status||'Pauta')}</span>${e.data?`<span class="sub">${esc(e.data.split('-').reverse().join('/'))}</span>`:''}</div>
+   <h3>${esc(e.titulo)}</h3>${e.tema?`<p class="sub" style="margin:0">Tema: ${esc(e.tema)}</p>`:''}
+   ${e.convidados?`<div class="guests">${String(e.convidados).split(',').map(x=>x.trim()).filter(Boolean).map(n=>{const c=cont(n);return c?`<button class="gchip" data-edit="contatos" data-id="${esc(c.id)}">${esc(n)}</button>`:`<span class="gchip">${esc(n)}</span>`}).join('')}</div>`:''}
+   <div class="row" style="justify-content:flex-start;margin-top:6px">${/^https:\/\//.test(e.link||'')?`<a class="btn" href="${esc(e.link)}" target="_blank" rel="noopener">Assistir ▸</a>`:''}<button class="btn ghost" data-edit="episodios" data-id="${esc(e.id)}">Editar</button>${e.cortes?`<span class="sub">${esc(e.cortes)} cortes</span>`:''}</div>
+  </div></article>`).join('')||'<p class="empty">Nenhum episódio cadastrado.</p>'}</div></section>`;
+}
+function cartoes(){
+  const evs=state.eventos.filter(e=>e.tipo!=='Reunião').sort((a,b)=>String(b.data).localeCompare(String(a.data)));
+  if(capEv&&!state.eventos.some(e=>e.id===capEv))capEv='';
+  const lista=state.contatos.filter(c=>capEv?c.evento===capEv:c.origem==='Evento').sort((a,b)=>String(b.criado||'').localeCompare(String(a.criado||'')));
+  return `<section class="card cap"><div class="hd"><h2>Cartões de evento</h2><button class="btn ghost" data-new="eventos" data-tipo="Evento">+ Novo evento</button></div>
+   <p class="note" style="margin-top:-6px">Registre cada cartão ou contato recebido. O evento escolhido fica salvo para os próximos.</p>
+   <form id="capf" class="form" autocomplete="off">
+    <label>Em qual evento? *<select name="evento" id="capev" required><option value="">Escolha o evento</option>${evOpts(capEv)}</select></label>
+    <div class="g2"><label>Nome *<input name="nome" required></label><label>Empresa<input name="empresa" list="empl"></label>
+    <label>Cargo<input name="cargo"></label><label>País<select name="pais"><option value=""></option>${PAISES.map(x=>`<option>${x}</option>`).join('')}</select></label>
+    <label>E-mail<input name="email" type="email" inputmode="email"></label><label>Telefone / WhatsApp<input name="telefone" type="tel" inputmode="tel"></label></div>
+    <label>Assunto / interesse<input name="assunto" list="assl" placeholder="Ex.: exportação para Angola, associação, patrocínio"></label>
+    <label>Anotações da conversa<textarea name="notas" rows="2" placeholder="O que combinaram, próximo passo…"></textarea></label>
+    <datalist id="empl">${state.empresas.map(e=>`<option value="${esc(e.nome)}">`).join('')}</datalist>
+    <datalist id="assl">${['Associação','Patrocínio','Exportação para Angola','Importação','Investimentos','Missão empresarial','Eventos','Parceria','Marketing'].map(x=>`<option value="${x}">`).join('')}</datalist>
+    <button class="btn lbtn" type="submit">Salvar e registrar o próximo</button>
+   </form></section>
+   <section class="card"><div class="hd"><h2>${capEv?'Contatos de '+esc(evName(capEv)):'Contatos vindos de eventos'} <span class="sub">(${lista.length})</span></h2></div>
+   ${lista.length?`<div class="scroll"><table class="stack"><thead><tr><th>Nome</th><th>Empresa</th><th>Assunto</th><th>Contato</th>${capEv?'':'<th>Evento</th>'}<th></th></tr></thead><tbody>${lista.map(c=>`<tr><td>${esc(c.nome)}${c.cargo?`<div class="sub">${esc(c.cargo)}</div>`:''}</td><td>${esc(empName(c.empresa))}</td><td>${esc(c.assunto)}</td><td>${esc(c.email)}${c.telefone?`<div class="sub">${esc(c.telefone)}</div>`:''}</td>${capEv?'':`<td>${esc(evName(c.evento))}</td>`}<td style="text-align:right"><button class="ic" data-edit="contatos" data-id="${esc(c.id)}" aria-label="Editar">✎</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">Nenhum contato registrado neste evento ainda.</p>'}</section>`;
+}
+async function salvarCartao(f){
+  if(!f.reportValidity())return;const v=Object.fromEntries(new FormData(f));for(const k in v)v[k]=String(v[k]).trim();
+  let empId='';if(v.empresa){const e=state.empresas.find(e=>String(e.nome).toLowerCase()===v.empresa.toLowerCase());if(e)empId=e.id;else{try{const r=await api('POST','/api/empresas',{nome:v.empresa,pais:v.pais,notas:'Conhecida no evento '+evName(v.evento)});state.empresas.push(r);empId=r.id}catch(e){}}}
+  try{const c=await api('POST','/api/contatos',{nome:v.nome,cargo:v.cargo,empresa:empId,email:v.email,telefone:v.telefone,pais:v.pais,origem:'Evento',evento:v.evento,assunto:v.assunto,notas:v.notas});state.contatos.push(c);
+    capEv=v.evento;try{localStorage.setItem('crm_ev',capEv)}catch(e){}render();toast('Contato salvo — pode registrar o próximo');setTimeout(()=>document.querySelector('#capf [name=nome]')?.focus(),50)}
+  catch(e){if(e.message!=='auth')toast('Não foi possível salvar.')}
+}
+function render(){navRender();const v=cur();$('view').innerHTML=v==='dashboard'?dash():v==='pedidos'?pedidos():v==='oportunidades'?kanban():v==='eventos'?agenda():v==='podcast'?podcast():v==='cartoes'?cartoes():list(v)}
 
 /* ---- formulário ---- */
 let editing=null;
-function openForm(k,id){
-  const s=S[k],o=id?state[k].find(x=>x.id===id)||{}:{};editing={k,id};
+function openForm(k,id,preset){
+  const s=S[k],o=id?state[k].find(x=>x.id===id)||{}:{...(preset||{})};editing={k,id};
   $('mt').textContent=(id?'Editar ':'Nova ')+s.one;
   const emps=[...state.empresas].sort((a,b)=>String(a.nome).localeCompare(String(b.nome),'pt'));
   $('form').innerHTML=s.f.map(([key,lab,type,req,opts])=>{const v=o[key]??(key==='etapa'?'Prospecção':'');const r=req?' required':'';
     if(type==='sel')return `<label>${lab}<select name="${key}"><option value=""></option>${opts.map(x=>`<option${x===v?' selected':''}>${x}</option>`).join('')}</select></label>`;
     if(type==='emp')return `<label>${lab}<select name="${key}"><option value=""></option>${emps.map(e=>`<option value="${esc(e.id)}"${e.id===v?' selected':''}>${esc(e.nome)}</option>`).join('')}</select></label>`;
+    if(type==='ev')return `<label>${lab}<select name="${key}"><option value=""></option>${evOpts(v)}</select></label>`;
     if(type==='chk')return `<label class="chk"><input type="checkbox" name="${key}"${v?' checked':''}>${lab}</label>`;
     if(type==='area')return `<label>${lab}<textarea name="${key}" rows="3">${esc(v)}</textarea></label>`;
     return `<label>${lab}${req?' *':''}<input name="${key}" type="${type==='num'?'number':type}" value="${esc(v)}"${type==='num'?' min="0" step="any"':''}${type==='url'?' placeholder="https://"':''}${r}></label>`}).join('');
-  $('mrow').innerHTML=`<button class="btn ghost" data-close>Cancelar</button><button class="btn" data-save>Salvar</button>`;
+  const extra=k==='contatos'&&id?`<button class="btn ghost" data-reach="contatos" data-id="${esc(id)}"${o.email?'':' disabled'} title="${reachOk?'':'Ative o Hostinger Reach para usar'}">${o.reach?'✓ No e-mail marketing':'Enviar para e-mail marketing'}</button>`:k==='eventos'&&o.gid?`<span class="note" style="margin-right:auto">Sincronizado com o Google Agenda</span>`:'';
+  $('mrow').innerHTML=`${extra}<button class="btn ghost" data-close>Cancelar</button><button class="btn" data-save>Salvar</button>`;
   $('ov').classList.add('on');$('form').querySelector('input,select')?.focus();
 }
 function confirmDel(k,id){
   const o=state[k].find(x=>x.id===id);if(!o)return;editing={k,id,del:true};
-  $('mt').textContent='Excluir '+S[k].one+'?';
+  $('mt').textContent='Excluir '+(S[k]?.one||'pedido')+'?';
   $('form').innerHTML=`<p>“${esc(o.nome||o.titulo)}” será removido para toda a equipe.</p>`;
   $('mrow').innerHTML=`<button class="btn ghost" data-close>Cancelar</button><button class="btn dan" data-dodel>Excluir</button>`;
   $('ov').classList.add('on');
@@ -359,6 +441,12 @@ async function del(k,id){
 /* ---- eventos ---- */
 document.addEventListener('click',ev=>{
   const pe=ev.target.closest('[data-ped]');if(pe){openPed(pe.dataset.ped);return}
+  const ms=ev.target.closest('[data-mes]');if(ms){const n=+ms.dataset.mes;mes=n?new Date(mes.getFullYear(),mes.getMonth()+n,1):new Date();render();return}
+  const nv=ev.target.closest('[data-novo]');if(nv){openForm('eventos',null,{data:nv.dataset.novo,tipo:'Reunião'});return}
+  const tp=ev.target.closest('[data-new][data-tipo]');if(tp){openForm(tp.dataset.new,null,{tipo:tp.dataset.tipo});return}
+  if(ev.target.closest('[data-gsync]')){api('POST','/api/google/sincronizar').then(()=>{toast('Sincronizado');load()}).catch(()=>toast('Falha ao sincronizar'));return}
+  if(ev.target.closest('[data-gdesc]')){api('POST','/api/google/desconectar').then(()=>{gst=null;loadG()});return}
+  const rc=ev.target.closest('[data-reach]');if(rc){ev.preventDefault();const k=rc.dataset.reach,id=rc.dataset.id;rc.disabled=true;api('POST','/api/reach/'+k+'/'+encodeURIComponent(id)).then(r=>{const x=state[k].find(o=>o.id===id);if(x)x.reach=r.reach;rc.textContent='✓ No e-mail marketing';toast('Enviado para o e-mail marketing')}).catch(e=>{rc.disabled=false;toast(e.message)});return}
   const fa=ev.target.closest('[data-pfa]');if(fa){pf.a=fa.dataset.pfa;render();return}
   const cv=ev.target.closest('[data-conv]');if(cv){ev.preventDefault();convert(cv.dataset.conv);return}
   const pd=ev.target.closest('[data-pdel]');if(pd){ev.preventDefault();confirmDel('pedidos',pd.dataset.pdel);return}
@@ -371,8 +459,9 @@ document.addEventListener('click',ev=>{
     navigator.clipboard.writeText(txt).then(()=>toast('CSV copiado — cole no Excel ou Sheets'),()=>toast('Não foi possível copiar'))}
 });
 $('addTop').addEventListener('click',()=>{const v=cur();openForm(v==='dashboard'?'empresas':v)});
-document.addEventListener('change',ev=>{if(ev.target.id==='pfs'){pf.s=ev.target.value;render();return}const s=ev.target.closest('[data-move]');if(s){write('oportunidades',s.dataset.move,{etapa:s.value,atualizado:new Date().toISOString()})}});
-$('form').addEventListener('submit',e=>{e.preventDefault();if(editing&&!editing.del)save()});
+document.addEventListener('change',ev=>{if(ev.target.id==='pfs'){pf.s=ev.target.value;render();return}if(ev.target.id==='capev'){capEv=ev.target.value;try{localStorage.setItem('crm_ev',capEv)}catch(e){}render();return}const s=ev.target.closest('[data-move]');if(s){write('oportunidades',s.dataset.move,{etapa:s.value,atualizado:new Date().toISOString()})}});
+$('form').addEventListener('submit',e=>{e.preventDefault();if(editing&&!editing.del&&!editing.ped)save()});
+document.addEventListener('submit',e=>{if(e.target.id==='capf'){e.preventDefault();salvarCartao(e.target)}});
 $('ov').addEventListener('click',e=>{if(e.target.id==='ov')close()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('ov').classList.contains('on'))close()});
 let qt;$('q').addEventListener('input',e=>{clearTimeout(qt);qt=setTimeout(()=>{q=e.target.value.trim().toLowerCase();render()},150)});
@@ -384,7 +473,7 @@ const status=m=>{const s=$('status');s.hidden=!m;s.textContent=m||''};
 let poll=null;
 async function load(silent){
   try{const d=await api('GET','/api/tudo');Object.assign(state,d);status('');
-    if(!$('ov').classList.contains('on')||silent!==true)render()}
+    const cf=document.getElementById('capf');const typing=cf&&[...cf.elements].some(el=>el.name&&el.name!=='evento'&&el.value);if(silent===true&&($('ov').classList.contains('on')||typing))navRender();else render()}
   catch(e){if(e.message!=='auth')status('Não foi possível carregar os dados agora. Tentando novamente…')}
 }
 function showLogin(){clearInterval(poll);$('login').classList.add('on');setTimeout(()=>$('lu').focus(),50)}
@@ -403,7 +492,8 @@ $('lform').addEventListener('submit',async e=>{
   finally{b.disabled=false;b.textContent='Entrar'}
 });
 $('sair').addEventListener('click',async()=>{await fetch('/api/logout',{method:'POST',credentials:'same-origin'});showLogin()});
-function start(){load();clearInterval(poll);poll=setInterval(()=>{if(!document.hidden)load(true)},30000)}
+function loadG(){api('GET','/api/google/status').then(g=>{gst=g;if(cur()==='eventos')render()}).catch(()=>{});api('GET','/api/reach/status').then(r=>{reachOk=r.configurado}).catch(()=>{})}
+function start(){loadG();load();clearInterval(poll);poll=setInterval(()=>{if(!document.hidden)load(true)},30000)}
 fetch('/api/sessao',{credentials:'same-origin'}).then(r=>r.json()).then(s=>{if(s.ok){$('who').textContent=s.usuario;start()}else showLogin()}).catch(()=>status('Servidor indisponível.'));
 }
 </script>
