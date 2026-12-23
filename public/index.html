@@ -76,6 +76,7 @@ main{padding:20px clamp(14px,2.4vw,32px) 48px;display:flex;flex-direction:column
 .cap .form{margin:8px 0 0}
 @media(max-width:700px){.cd{min-height:64px}.ce{font-size:0;padding:0;height:6px;border-left-width:0;background:var(--gold)}.ce b{display:none}.g2{grid-template-columns:minmax(0,1fr)}.ep{grid-template-columns:52px minmax(0,1fr)}}
 .diag{display:grid;gap:2px;padding:12px 14px;border:1px solid var(--line);border-radius:12px}.diag .bar{grid-template-columns:minmax(0,11em) minmax(0,1fr) 2.2em}.dg-top{display:flex;gap:14px;align-items:center;margin-bottom:8px}.dg-n{width:72px;height:72px;border-radius:50%;display:grid;place-content:center;text-align:center;border:5px solid var(--c);line-height:1}.dg-n b{font:600 28px/1 var(--serif)}.dg-n span{font-size:11px;color:var(--mute)}
+.howto{font-size:14px;background:var(--bg);border-radius:10px;padding:10px 14px}.howto summary{cursor:pointer;font-weight:600}.howto ul{margin:8px 0 0;padding-left:18px;display:grid;gap:6px}.impsum{font-size:14px;padding:8px 0}
 .resp{display:grid;gap:6px;font-size:14px;padding:10px 12px;background:var(--bg);border-radius:10px}.resp>span{display:flex;gap:8px;align-items:center;overflow-wrap:anywhere}
 .pdet{display:grid;gap:12px}.pdet blockquote{margin:0;padding:12px 14px;border-left:3px solid var(--gold);background:var(--bg);border-radius:8px;white-space:pre-wrap}
 .pdet dl{display:grid;grid-template-columns:minmax(90px,max-content) minmax(0,1fr);gap:6px 14px;margin:0;font-size:14px}.pdet dt{color:var(--mute)}.pdet dd{margin:0;overflow-wrap:anywhere}
@@ -211,12 +212,12 @@ main{padding-bottom:96px}.toast{bottom:88px}.qa{grid-template-columns:1fr 1fr}}
 {
 const ETAPAS=['Prospecção','Qualificação','Proposta','Negociação','Fechada','Perdida'];
 const PAISES=['Angola','Brasil','Portugal','Moçambique','Cabo Verde','Outro'];
-const ORIGENS=['Evento','Site','Indicação','Rede social','Podcast','Outro'];
+const ORIGENS=['Evento','Site','Indicação','Agenda do celular','Google Contatos','LinkedIn','Rede social','Podcast','Outro'];
 const TIPOS=['Reunião','Evento','Gravação do podcast','Visita','Missão','Outro'];
 const EPST=['Pauta','Convidados confirmados','Gravado','Publicado'];
 const S={
  empresas:{t:'Empresas',one:'empresa',nova:'Nova',f:[['nome','Nome','text',1],['pais','País','sel',0,PAISES],['setor','Setor','text'],['cidade','Cidade','text'],['site','Site','url'],['parceiro','Parceiro da rede','chk'],['notas','Notas','area']]},
- contatos:{t:'Contatos',one:'contato',nova:'Novo',f:[['nome','Nome','text',1],['cargo','Cargo','text'],['empresa','Empresa','emp'],['email','E-mail','email'],['telefone','Telefone / WhatsApp','tel'],['pais','País','sel',0,PAISES],['origem','Origem','sel',0,ORIGENS],['evento','Evento onde conheceu','ev'],['assunto','Assunto / interesse','text'],['notas','Notas','area']]},
+ contatos:{t:'Contatos',one:'contato',nova:'Novo',f:[['nome','Nome','text',1],['cargo','Cargo','text'],['empresa','Empresa','emp'],['email','E-mail','email'],['telefone','Telefone / WhatsApp','tel'],['pais','País','sel',0,PAISES],['redes','LinkedIn / rede social','url'],['origem','Origem','sel',0,ORIGENS],['evento','Evento onde conheceu','ev'],['assunto','Assunto / interesse','text'],['notas','Notas','area']]},
  oportunidades:{t:'Oportunidades',one:'oportunidade',nova:'Nova',f:[['titulo','Título','text',1],['empresa','Empresa','emp'],['etapa','Etapa','sel',0,ETAPAS],['valor','Valor estimado (USD)','num'],['prioridade','Prioridade','sel',0,['Alta','Média','Baixa']],['responsavel','Responsável','text'],['proxima','Próxima ação','text'],['notas','Notas','area']]},
  eventos:{t:'Agenda',one:'compromisso',nova:'Novo',f:[['titulo','Título','text',1],['tipo','Tipo','sel',0,TIPOS],['data','Data','date',1],['hora','Início','time'],['fim','Término','time'],['formato','Formato','sel',0,['Presencial','Online','Híbrido']],['meet','Gerar link do Google Meet','chk'],['convidados','Convidados (e-mails separados por vírgula; recebem o convite na agenda)','mails'],['local','Local ou plataforma','text'],['link','Link (preenchido sozinho com o Meet)','url'],['notas','Notas','area']]},
  episodios:{t:'Podcast',one:'episódio',nova:'Novo',f:[['numero','Nº do episódio','num'],['titulo','Título','text',1],['status','Status','sel',0,EPST],['data','Data de publicação ou gravação','date'],['tema','Tema / assunto','text'],['convidados','Convidados (separe por vírgula)','text'],['apresentador','Apresentador','text'],['link','Link do episódio (YouTube/Spotify)','url'],['cortes','Cortes publicados','num'],['notas','Notas, pauta e roteiro','area']]}
@@ -291,7 +292,7 @@ function list(k){
   const s=S[k],cols=s.f.filter(f=>f[2]!=='area').slice(0,6);
   let rows=state[k].filter(match);
   rows.sort(k==='eventos'?(a,b)=>(a.data||'').localeCompare(b.data||''):(a,b)=>String(a.nome||a.titulo||'').localeCompare(String(b.nome||b.titulo||''),'pt'));
-  return `<section class="card"><div class="hd"><h2>${s.t} <span class="sub">(${rows.length})</span></h2><div class="row">${k==='empresas'||k==='contatos'?`<button class="btn ghost" data-csv="${k}">Copiar CSV</button>`:''}<button class="btn" data-new="${k}">+ ${s.nova} ${s.one}</button></div></div>
+  return `<section class="card"><div class="hd"><h2>${s.t} <span class="sub">(${rows.length})</span></h2><div class="row">${k==='contatos'?`<button class="btn ghost" data-import>Importar contatos</button>`:''}${k==='empresas'||k==='contatos'?`<button class="btn ghost" data-csv="${k}">Copiar CSV</button>`:''}<button class="btn" data-new="${k}">+ ${s.nova} ${s.one}</button></div></div>
   ${rows.length?`<div class="scroll"><table class="stack"><thead><tr>${cols.map(f=>`<th>${f[1]}</th>`).join('')}<th></th></tr></thead><tbody>
   ${rows.map(o=>`<tr>${cols.map(f=>`<td>${cell(k,f,o)}</td>`).join('')}<td style="white-space:nowrap;text-align:right"><button class="ic" data-edit="${k}" data-id="${esc(o.id)}" aria-label="Editar">${svg('editar')}</button><button class="ic" data-del="${k}" data-id="${esc(o.id)}" aria-label="Excluir">${svg('excluir')}</button></td></tr>`).join('')}
   </tbody></table></div>`:`<p class="empty">${q?'Nada encontrado para essa busca.':'Nenhum registro ainda. Use o botão acima para cadastrar.'}</p>`}</section>`;
@@ -401,6 +402,57 @@ async function salvarCartao(f){
     capEv=v.evento;try{localStorage.setItem('crm_ev',capEv)}catch(e){}render();toast('Contato salvo — pode registrar o próximo');setTimeout(()=>document.querySelector('#capf [name=nome]')?.focus(),50)}
   catch(e){if(e.message!=='auth')toast('Não foi possível salvar.')}
 }
+
+/* ---- importação de contatos ---- */
+let impLista=[];
+function parseCSV(t){t=t.replace(/^\uFEFF/,'');const first=t.split(/\r?\n/).find(l=>l.trim())||'';const d=(first.match(/;/g)||[]).length>(first.match(/,/g)||[]).length?';':',';const rows=[];let r=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===d){r.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;r.push(f);rows.push(r);r=[];f=''}else f+=c}if(f||r.length){r.push(f);rows.push(r)}return rows.filter(x=>x.some(v=>v.trim()))}
+function deQP(v){try{return decodeURIComponent(v.replace(/=\r?\n/g,'').replace(/(=[0-9A-F]{2})+/gi,m=>m.replace(/=/g,'%')))}catch(e){return v}}
+function parseVCF(t){const out=[];t=t.replace(/\r\n/g,'\n').replace(/\n[ \t]/g,'').replace(/=\n/g,'');for(const card of t.split(/BEGIN:VCARD/i).slice(1)){const c={tels:[]};for(const line of card.split('\n')){const i=line.indexOf(':');if(i<0)continue;let key=line.slice(0,i),val=line.slice(i+1).trim();const up=key.toUpperCase();if(/ENCODING=QUOTED-PRINTABLE/.test(up))val=deQP(val);val=val.replace(/\\,/g,',').replace(/\\;/g,';').replace(/\\n/gi,' ');const k=up.split(';')[0].replace(/^ITEM\d+\./,'');
+  if(k==='FN')c.nome=val;else if(k==='N'&&!c.nome){const p=val.split(';');c.nome=[p[1],p[2],p[0]].filter(Boolean).join(' ')}else if(k==='TEL')c.tels.push(val);else if(k==='EMAIL'&&!c.email)c.email=val;else if(k==='ORG'&&!c.empresa)c.empresa=val.split(';')[0];else if(k==='TITLE')c.cargo=val;else if(k==='URL'&&!c.redes&&/^https?:/.test(val))c.redes=val;else if(k==='NOTE')c.notas=val}
+  c.telefone=c.tels[0]||'';if(c.tels.length>1)c.notas=[c.notas,'Outros telefones: '+c.tels.slice(1).join(', ')].filter(Boolean).join(' · ');delete c.tels;out.push(c)}return out}
+function fromCSV(rows){let hi=rows.findIndex(r=>r.some(v=>/^(first name|name|nome|given name|e-?mail)/i.test(v.trim())));if(hi<0)hi=0;const H=rows[hi].map(v=>v.trim().toLowerCase());
+  const col=(...res)=>{for(const re of res){const i=H.findIndex(x=>re.test(x));if(i>=0)return i}return -1};
+  const iFirst=col(/^first name$/,/^given name$/,/^primeiro nome$/,/^nome$/),iMid=col(/^middle name$/),iLast=col(/^last name$/,/^family name$/,/^sobrenome$/),iName=col(/^name$/,/^nome completo$/,/^display name$/,/^file as$/),
+    iMail=col(/^e-?mail 1 - value$/,/^email address$/,/^e-?mail address$/,/^e-?mail$/,/e-?mail/),iTel=col(/^phone 1 - value$/,/^mobile phone$/,/^celular$/,/^telefone$/,/^phone$/,/phone|telefone|celular|whats/),
+    iOrg=col(/^organization name$/,/^organization 1 - name$/,/^company$/,/^empresa$/,/organization|company|empresa/),iTit=col(/^organization title$/,/^organization 1 - title$/,/^position$/,/^job title$/,/^cargo$/,/title|position|cargo/),
+    iUrl=col(/^url$/,/^website 1 - value$/,/linkedin|website|url/),iNote=col(/^notes$/,/^notas$/);
+  const g=(r,i)=>i>=0?String(r[i]||'').trim():'';
+  return rows.slice(hi+1).map(r=>({nome:g(r,iName)||[g(r,iFirst),g(r,iMid),g(r,iLast)].filter(Boolean).join(' '),email:g(r,iMail).split(/ ::: |;/)[0].trim(),telefone:g(r,iTel).split(/ ::: /)[0].trim(),empresa:g(r,iOrg),cargo:g(r,iTit),redes:g(r,iUrl),notas:g(r,iNote)}))}
+function openImport(){
+  editing={k:'contatos',imp:true};impLista=[];$('mt').textContent='Importar contatos';
+  $('form').innerHTML=`<div class="pdet"><p class="sub" style="margin:0">Exporte a lista de onde ela está e envie o arquivo aqui. Contatos que já existem no CRM (mesmo e-mail ou telefone) são pulados.</p>
+   <details class="howto"><summary>Como exportar de cada lugar</summary><ul>
+    <li><b>iPhone:</b> app Contatos → Listas → toque e segure "Todos os contatos" → Exportar (arquivo .vcf).</li>
+    <li><b>Android:</b> app Contatos → Corrigir e gerenciar (ou Configurações) → Exportar para arquivo (.vcf).</li>
+    <li><b>Google Contatos:</b> contacts.google.com → Exportar → CSV do Google.</li>
+    <li><b>LinkedIn:</b> Configurações → Privacidade dos dados → Obter uma cópia dos seus dados → Conexões. Chega por e-mail o arquivo Connections.csv.</li>
+    <li><b>WhatsApp Business:</b> os contatos são os da agenda do celular — exporte pelo iPhone ou Android.</li>
+    <li><b>Instagram e Facebook</b> não fornecem telefone nem e-mail de seguidores; cadastre esses contatos à mão ou pelos Cartões de evento.</li></ul></details>
+   <label>Arquivo (.vcf ou .csv)<input type="file" id="impf" accept=".vcf,.vcard,.csv,.txt,text/vcard,text/csv"></label>
+   <label>Origem desses contatos<select id="impo">${ORIGENS.map(o=>`<option${o==='Agenda do celular'?' selected':''}>${o}</option>`).join('')}</select></label>
+   <label class="chk" style="display:flex;gap:10px;align-items:center;font-weight:600"><input type="checkbox" id="impe" checked style="width:20px;height:20px"> Criar as empresas que ainda não existem</label>
+   <div id="impprev"></div></div>`;
+  $('mrow').innerHTML=`<button class="btn ghost" data-close>Cancelar</button><button class="btn" id="impgo" disabled>Importar</button>`;
+  $('ov').classList.add('on');
+}
+async function lerImport(file){
+  const t=await file.text();let l=/BEGIN:VCARD/i.test(t)?parseVCF(t):fromCSV(parseCSV(t));
+  l=l.map(c=>{for(const k in c)c[k]=String(c[k]||'').trim();return c}).filter(c=>c.nome||c.email||c.telefone);
+  if(/connections/i.test(file.name)||l.some(c=>/linkedin\.com/.test(c.redes)))$('impo').value='LinkedIn';else if(/\.csv$/i.test(file.name))$('impo').value='Google Contatos';
+  const nt=v=>String(v||'').replace(/\D/g,'').slice(-9),em=new Set(state.contatos.map(c=>String(c.email||'').toLowerCase()).filter(Boolean)),tl=new Set(state.contatos.map(c=>nt(c.telefone)).filter(x=>x.length>=8));
+  let dup=0;for(const c of l){c._dup=(c.email&&em.has(c.email.toLowerCase()))||(nt(c.telefone).length>=8&&tl.has(nt(c.telefone)));if(c._dup)dup++}
+  impLista=l;const novos=l.length-dup,emp=new Set(l.filter(c=>c.empresa&&!c._dup).map(c=>c.empresa.toLowerCase())).size;
+  $('impprev').innerHTML=l.length?`<div class="impsum"><b>${l.length}</b> contatos no arquivo · <b>${novos}</b> novos · ${dup} já existem${emp?` · ${emp} empresas`:''}</div>
+   <div class="scroll" style="max-height:260px;overflow:auto"><table><thead><tr><th>Nome</th><th>Telefone</th><th>E-mail</th><th>Empresa</th></tr></thead><tbody>${l.slice(0,50).map(c=>`<tr style="${c._dup?'opacity:.45':''}"><td>${esc(c.nome)}${c._dup?' <span class="sub">(já existe)</span>':''}</td><td>${esc(c.telefone)}</td><td>${esc(c.email)}</td><td>${esc(c.empresa)}</td></tr>`).join('')}</tbody></table></div>${l.length>50?`<p class="sub">Mostrando 50 de ${l.length}.</p>`:''}`:'<p class="lerr">Não encontrei contatos nesse arquivo. Confira se é .vcf ou .csv exportado da agenda, do Google ou do LinkedIn.</p>';
+  $('impgo').disabled=!novos;$('impgo').textContent=novos?`Importar ${novos} contato${novos>1?'s':''}`:'Importar';
+}
+async function fazerImport(){
+  const b=$('impgo');b.disabled=true;b.textContent='Importando…';
+  const lista=impLista.filter(c=>!c._dup).map(({_dup,...c})=>c);
+  try{let tot={criados:0,duplicados:0,empresasCriadas:0};for(let i=0;i<lista.length;i+=500){const r=await api('POST','/api/importar/contatos',{contatos:lista.slice(i,i+500),origem:$('impo').value,criarEmpresas:$('impe').checked});tot.criados+=r.criados;tot.duplicados+=r.duplicados;tot.empresasCriadas+=r.empresasCriadas}
+    close();await load();toast(`${tot.criados} contato${tot.criados===1?'':'s'} importado${tot.criados===1?'':'s'}${tot.empresasCriadas?' e '+tot.empresasCriadas+(tot.empresasCriadas===1?' empresa criada':' empresas criadas'):''}${tot.duplicados?' · '+tot.duplicados+' duplicados pulados':''}`)}
+  catch(e){b.disabled=false;b.textContent='Tentar de novo';if(e.message!=='auth')toast('Falha na importação: '+e.message)}
+}
 function render(){navRender();const v=cur();$('view').innerHTML=v==='dashboard'?dash():v==='pedidos'?pedidos():v==='oportunidades'?kanban():v==='eventos'?agenda():v==='podcast'?podcast():v==='cartoes'?cartoes():list(v)}
 
 /* ---- formulário ---- */
@@ -453,6 +505,8 @@ async function del(k,id){
 
 /* ---- eventos ---- */
 document.addEventListener('click',ev=>{
+  if(ev.target.closest('[data-import]')){openImport();return}
+  if(ev.target.id==='impgo'){ev.preventDefault();fazerImport();return}
   const pe=ev.target.closest('[data-ped]');if(pe){openPed(pe.dataset.ped);return}
   const cp=ev.target.closest('[data-copy]');if(cp){ev.preventDefault();navigator.clipboard.writeText(cp.dataset.copy).then(()=>toast('Link copiado'),()=>toast(cp.dataset.copy));return}
   const ms=ev.target.closest('[data-mes]');if(ms){const n=+ms.dataset.mes;mes=n?new Date(mes.getFullYear(),mes.getMonth()+n,1):new Date();render();return}
@@ -473,8 +527,8 @@ document.addEventListener('click',ev=>{
     navigator.clipboard.writeText(txt).then(()=>toast('CSV copiado — cole no Excel ou Sheets'),()=>toast('Não foi possível copiar'))}
 });
 $('addTop').addEventListener('click',()=>{const v=cur(),k=v==='podcast'?'episodios':v==='cartoes'?'contatos':v;openForm(S[k]?k:'empresas')});
-document.addEventListener('change',ev=>{if(ev.target.matches('[data-addmail]')){const ta=$('form').elements.convidados,v=ev.target.value;if(v&&ta&&!ta.value.toLowerCase().includes(v.toLowerCase()))ta.value=(ta.value.trim()?ta.value.trim().replace(/,?$/,', '):'')+v;ev.target.value='';return}if(ev.target.id==='pfs'){pf.s=ev.target.value;render();return}if(ev.target.id==='capev'){capEv=ev.target.value;try{localStorage.setItem('crm_ev',capEv)}catch(e){}render();return}const s=ev.target.closest('[data-move]');if(s){write('oportunidades',s.dataset.move,{etapa:s.value,atualizado:new Date().toISOString()})}});
-$('form').addEventListener('submit',e=>{e.preventDefault();if(editing&&!editing.del&&!editing.ped)save()});
+document.addEventListener('change',ev=>{if(ev.target.id==='impf'&&ev.target.files[0]){lerImport(ev.target.files[0]);return}if(ev.target.matches('[data-addmail]')){const ta=$('form').elements.convidados,v=ev.target.value;if(v&&ta&&!ta.value.toLowerCase().includes(v.toLowerCase()))ta.value=(ta.value.trim()?ta.value.trim().replace(/,?$/,', '):'')+v;ev.target.value='';return}if(ev.target.id==='pfs'){pf.s=ev.target.value;render();return}if(ev.target.id==='capev'){capEv=ev.target.value;try{localStorage.setItem('crm_ev',capEv)}catch(e){}render();return}const s=ev.target.closest('[data-move]');if(s){write('oportunidades',s.dataset.move,{etapa:s.value,atualizado:new Date().toISOString()})}});
+$('form').addEventListener('submit',e=>{e.preventDefault();if(editing&&!editing.del&&!editing.ped&&!editing.imp)save()});
 document.addEventListener('submit',e=>{if(e.target.id==='capf'){e.preventDefault();salvarCartao(e.target)}});
 $('ov').addEventListener('click',e=>{if(e.target.id==='ov')close()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('ov').classList.contains('on'))close()});

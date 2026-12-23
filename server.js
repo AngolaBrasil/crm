@@ -160,6 +160,36 @@ app.post('/api/entrada/formulario', async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
+/* ---------- importação de contatos (celular .vcf, Google/LinkedIn/Outlook .csv) ---------- */
+const normTel = t => String(t || '').replace(/\D/g, '').replace(/^0+/, '');
+app.post('/api/importar/contatos', auth, express.json({ limit: '5mb' }), async (req, res, next) => {
+  try {
+    const lista = Array.isArray(req.body?.contatos) ? req.body.contatos.slice(0, 3000) : null;
+    if (!lista) return res.status(400).json({ erro: 'Envie a lista de contatos.' });
+    const origem = String(req.body.origem || 'Outro').slice(0, 40), criarEmpresas = req.body.criarEmpresas !== false;
+    const contatos = await store.list('contatos'), empresas = await store.list('empresas');
+    const porEmail = new Set(contatos.map(c => String(c.email || '').toLowerCase()).filter(Boolean));
+    const porTel = new Set(contatos.map(c => normTel(c.telefone)).filter(t => t.length >= 8).map(t => t.slice(-9)));
+    const porNome = new Set(contatos.map(c => String(c.nome || '').trim().toLowerCase()).filter(Boolean));
+    const emp = new Map(empresas.map(e => [String(e.nome || '').trim().toLowerCase(), e.id]));
+    const str = (v, n = 300) => String(v ?? '').trim().slice(0, n);
+    let criados = 0, duplicados = 0, empresasCriadas = 0, ignorados = 0; const agora = new Date().toISOString();
+    for (const c of lista) {
+      const nome = str(c.nome, 200), email = str(c.email, 200).toLowerCase(), tel = str(c.telefone, 60), t9 = normTel(tel).slice(-9);
+      if (!nome && !email && !tel) { ignorados++; continue; }
+      if ((email && porEmail.has(email)) || (t9.length >= 8 && porTel.has(t9)) || (!email && !tel && porNome.has(nome.toLowerCase()))) { duplicados++; continue; }
+      let empresaId = '';
+      const en = str(c.empresa, 200);
+      if (en) { const k = en.toLowerCase(); if (emp.has(k)) empresaId = emp.get(k); else if (criarEmpresas) { empresaId = crypto.randomUUID(); await store.put('empresas', empresaId, { nome: en, notas: 'Criada na importação de contatos (' + origem + ')', criado: agora, atualizado: agora, por: req.usuario }); emp.set(k, empresaId); empresasCriadas++; } }
+      const d = { nome: nome || email || tel, cargo: str(c.cargo, 200), empresa: empresaId, email, telefone: tel, pais: str(c.pais, 60), redes: str(c.redes, 500),
+        origem, notas: str(c.notas, 2000) || (!empresaId && en ? 'Empresa: ' + en : ''), criado: agora, atualizado: agora, por: req.usuario + ' (importação)' };
+      await store.put('contatos', crypto.randomUUID(), d); criados++;
+      if (email) porEmail.add(email); if (t9.length >= 8) porTel.add(t9); porNome.add(d.nome.toLowerCase());
+    }
+    res.json({ ok: true, criados, duplicados, empresasCriadas, ignorados });
+  } catch (e) { next(e); }
+});
+
 /* ---------- Google Agenda (sincronização nos dois sentidos) ---------- */
 // Variáveis: GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, PUBLIC_URL (ex.: https://crm.angolabrasil.org.br),
 // GOOGLE_CALENDAR_ID (opcional; padrão "primary"). O token da conta fica no banco (config/google).
