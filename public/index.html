@@ -75,6 +75,7 @@ main{padding:20px clamp(14px,2.4vw,32px) 48px;display:flex;flex-direction:column
 .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .cap .form{margin:8px 0 0}
 @media(max-width:700px){.cd{min-height:64px}.ce{font-size:0;padding:0;height:6px;border-left-width:0;background:var(--gold)}.ce b{display:none}.g2{grid-template-columns:minmax(0,1fr)}.ep{grid-template-columns:52px minmax(0,1fr)}}
+.diag{display:grid;gap:2px;padding:12px 14px;border:1px solid var(--line);border-radius:12px}.diag .bar{grid-template-columns:minmax(0,11em) minmax(0,1fr) 2.2em}.dg-top{display:flex;gap:14px;align-items:center;margin-bottom:8px}.dg-n{width:72px;height:72px;border-radius:50%;display:grid;place-content:center;text-align:center;border:5px solid var(--c);line-height:1}.dg-n b{font:600 28px/1 var(--serif)}.dg-n span{font-size:11px;color:var(--mute)}
 .resp{display:grid;gap:6px;font-size:14px;padding:10px 12px;background:var(--bg);border-radius:10px}.resp>span{display:flex;gap:8px;align-items:center;overflow-wrap:anywhere}
 .pdet{display:grid;gap:12px}.pdet blockquote{margin:0;padding:12px 14px;border-left:3px solid var(--gold);background:var(--bg);border-radius:8px;white-space:pre-wrap}
 .pdet dl{display:grid;grid-template-columns:minmax(90px,max-content) minmax(0,1fr);gap:6px 14px;margin:0;font-size:14px}.pdet dt{color:var(--mute)}.pdet dd{margin:0;overflow-wrap:anywhere}
@@ -307,7 +308,7 @@ function kanban(){
 const fdt=v=>{const d=new Date(v);return isNaN(d)?'':d.toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'})};
 const origem=x=>[x.site,x.caminho&&x.caminho!=='/'?x.caminho:''].filter(Boolean).join('')||'site';
 function pedRow(x){return `<button class="ped" data-ped="${esc(x.id)}"><span class="ped-top"><strong>${esc(x.nome||x.email||'Sem nome')}</strong>${x.empresa?`<span class="sub"> · ${esc(x.empresa)}</span>`:''}<span class="pill st-${esc(String(x.status).replace(/\s/g,''))}">${esc(x.status)}</span></span>
-  <span class="ped-mid"><span class="tag">${esc(x.assunto)}</span><span class="sub">de ${esc(origem(x))} · ${esc(fdt(x.recebido))}</span></span>${x.mensagem?`<span class="ped-msg">${esc(x.mensagem.slice(0,160))}</span>`:''}</button>`}
+  <span class="ped-mid"><span class="tag">${esc(x.assunto)}</span>${(x.campos||{}).nota_geral!==undefined?`<span class="tag">Nota ${esc(x.campos.nota_geral)}/100</span>`:''}<span class="sub">de ${esc(origem(x))} · ${esc(fdt(x.recebido))}</span></span>${x.mensagem?`<span class="ped-msg">${esc(x.mensagem.slice(0,160))}</span>`:''}</button>`}
 function pedidos(){
   let l=state.pedidos.filter(match);
   const cont={};for(const x of l)cont[x.assunto]=(cont[x.assunto]||0)+1;
@@ -323,11 +324,15 @@ function pedidos(){
 function openPed(id){
   const x=state.pedidos.find(p=>p.id===id);if(!x)return;editing={k:'pedidos',id,ped:true};
   $('mt').textContent=x.nome||x.email||'Pedido do site';
-  const linhas=[['Assunto',x.assunto],['Empresa',x.empresa],['E-mail',x.email],['Telefone',x.telefone],['Recebido',fdt(x.recebido)],...Object.entries(x.campos||{}).map(([k,v])=>[k.charAt(0).toUpperCase()+k.slice(1).replace(/_/g,' '),v])].filter(r=>r[1]);
+  const PIL={estrategia:'Estratégia e Governança',financas:'Finanças e Margens',clientes:'Clientes e Vendas',marketing:'Marketing e Marca',processos:'Processos e Operações',pessoas:'Pessoas e Liderança',tecnologia:'Tecnologia e IA',riscos:'Riscos e Conformidade',internacional:'Internacionalização'};
+  const cps=x.campos||{},notas=Object.entries(cps).filter(([k])=>/^nota_/.test(k)&&k!=='nota_geral').map(([k,v])=>[PIL[k.slice(5)]||k.slice(5),+v]).sort((a,b)=>a[1]-b[1]);
+  const cor=n=>n<40?'#c8102e':n<70?'#f5bd4f':'#2e9b5a';
+  const diag=cps.nota_geral!==undefined?`<div class="diag"><div class="dg-top"><div class="dg-n" style="--c:${cor(+cps.nota_geral)}"><b>${esc(cps.nota_geral)}</b><span>/100</span></div><div><strong>${esc(cps.tipo||x.assunto)}</strong><div class="sub">Nota geral${cps.data_diagnostico?' · '+esc(cps.data_diagnostico.split('-').reverse().join('/')):''}</div></div></div>${notas.map(([n,v])=>`<div class="bar"><span>${esc(n)}</span><div class="track"><div class="fill" style="width:${Math.max(0,Math.min(100,v))}%;background:${cor(v)}"></div></div><span><b>${v}</b></span></div>`).join('')}</div>`:'';
+  const linhas=[['Assunto',x.assunto],['Empresa',x.empresa],['E-mail',x.email],['Telefone',x.telefone],['Recebido',fdt(x.recebido)],...Object.entries(cps).filter(([k])=>!/^nota_/.test(k)&&!['tipo','data_diagnostico'].includes(k)).map(([k,v])=>[k.charAt(0).toUpperCase()+k.slice(1).replace(/_/g,' '),v])].filter(r=>r[1]);
   const pg=/^https:\/\//.test(x.pagina||'')?`<a href="${esc(x.pagina)}" target="_blank" rel="noopener" style="color:var(--gold2)">${esc(origem(x))}</a>`:esc(origem(x));
   $('form').innerHTML=`<div class="pdet"><p class="sub" style="margin:0">Enviado pela página ${pg}</p>
    <label>Status<select name="status">${PST.map(s=>`<option${s===x.status?' selected':''}>${s}</option>`).join('')}</select></label>
-   ${x.mensagem?`<blockquote>${esc(x.mensagem)}</blockquote>`:''}
+   ${diag}${x.mensagem?`<blockquote>${esc(x.mensagem)}</blockquote>`:''}
    <dl>${linhas.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
    <label>Notas internas<textarea name="notas" rows="3">${esc(x.notas||'')}</textarea></label></div>`;
   $('mrow').innerHTML=`<button class="btn ghost" data-pdel="${esc(id)}">Excluir</button><button class="btn ghost" data-reach="pedidos" data-id="${esc(id)}"${x.email?'':' disabled'}>${x.reach?'✓ No e-mail mkt':'E-mail marketing'}</button><button class="btn ghost" data-conv="${esc(id)}"${x.status==='Convertido'?' disabled':''}>Converter em contato</button><button class="btn" data-psave>Salvar</button>`;
