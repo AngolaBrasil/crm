@@ -195,7 +195,7 @@ main{padding-bottom:96px}.toast{bottom:88px}.qa{grid-template-columns:1fr 1fr}}
       <h1>Relacionamentos que movimentam negócios entre <i>Angola e Brasil.</i></h1>
       <p>Empresas, contatos, oportunidades e eventos da Câmara em um só lugar.</p>
     </div>
-    <dl class="lg-stats"><div><dt>18+</dt><dd>anos de atuação</dd></div><div><dt>200+</dt><dd>empresas na rede</dd></div><div><dt>2</dt><dd>países conectados</dd></div></dl>
+    <dl class="lg-stats"><div><dt>18+</dt><dd>anos de atuação</dd></div><div><dt>240+</dt><dd>empresas na rede</dd></div><div><dt>2</dt><dd>países conectados</dd></div></dl>
   </section>
   <form class="lg-form" id="lform" aria-labelledby="lt" novalidate>
     <span class="lg-logo"><img src="/logo-camara.png" width="480" height="485" alt="Câmara de Comércio Angola Brasil"></span>
@@ -267,7 +267,7 @@ function dash(){
   const parc=state.empresas.filter(e=>e.parceiro);
   const hoje=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).replace(/^./,c=>c.toUpperCase());
   return `
-  <section class="hero"><div><p>${hoje}</p><h1>Relacionamentos que movimentam negócios entre <i>Angola e Brasil.</i></h1><p>18+ anos · Mais de 200 empresas conectadas</p></div>
+  <section class="hero"><div><p>${hoje}</p><h1>Relacionamentos que movimentam negócios entre <i>Angola e Brasil.</i></h1><p>18+ anos · Mais de 240 empresas conectadas</p></div>
   <div class="qa" role="group" aria-labelledby="qat"><p id="qat">Cadastrar novo registro</p>${Object.keys(S).map(k=>`<button data-new="${k}">${svg(k)}${S[k].one[0].toUpperCase()+S[k].one.slice(1)}</button>`).join('')}</div></section>
   <section class="kpis">${kp.map(([k,n,l])=>`<a class="card kpi" href="#${k}" style="text-decoration:none;color:inherit">${svg(k)}<div><b>${n}</b><span>${l}</span></div></a>`).join('')}</section>
   <section class="grid3">
